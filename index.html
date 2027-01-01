@@ -79,10 +79,10 @@ main{max-width:520px;margin:auto;padding:18px 17px 38px}
 .mountain p{margin:0;padding:11px 14px;background:var(--card);font-size:12px;font-weight:850;text-align:center}
 .ringrow{display:flex;align-items:center;gap:15px;margin-top:10px}.ringrow svg{width:104px;flex:none}
 .ringrow circle{fill:none;stroke-width:13;transition:stroke-dashoffset .5s ease}
-.hero-av{display:flex;justify-content:center;margin:0 0 12px;background:#f5f0e8;border-radius:18px;padding:10px 0}.hero-av svg{width:150px}
+.hero-av{display:flex;justify-content:center;margin:0 0 12px;background:#fff;border-radius:18px;padding:10px 0}.hero-av img{height:230px;max-width:100%;object-fit:contain}
 .looks{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:12px}
-.looks button{background:#393630;border:2px solid transparent;border-radius:11px;padding:3px 0;cursor:pointer;font-size:15px;color:white;min-height:52px}
-.looks button svg{width:100%;display:block}.looks button.sel{border-color:var(--lime)}.looks button:disabled{opacity:.45;cursor:default}
+.looks button{background:#f5f0e8;border:2px solid transparent;border-radius:11px;padding:3px 0;cursor:pointer;font-size:15px;color:white;min-height:52px}
+.looks button img{width:100%;height:54px;object-fit:contain;display:block}.looks button.sel{border-color:var(--lime)}.looks button:disabled{opacity:.45;cursor:default}
 .lookname{font-size:10px;font-weight:800;color:#d4d0ca;text-align:center;margin:7px 0 0}
 .year{display:grid;grid-template-columns:repeat(13,1fr);gap:4px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px}
 .year button{aspect-ratio:1;border:0;border-radius:5px;padding:0;background:#e8e2d8;cursor:pointer}
@@ -90,7 +90,7 @@ main{max-width:520px;margin:auto;padding:18px 17px 38px}
 .year .l1{background:#f0ffc0}.year .l2{background:#e4ff85}.year .l3{background:#d8ff4f}.year .l4{background:#a6cc1f}.year .l5{background:var(--pink)}
 .year button.sel{outline:2px solid var(--ink)}
 .legend{font-size:10px;color:var(--muted);font-weight:800;margin:8px 2px 0;line-height:1.4}
-.party-card .big svg{width:150px}
+.party-card .big img{height:200px;max-width:100%;object-fit:contain}
 @media(min-width:500px){main{padding-top:25px}.hero{padding:25px}}
 </style>
 </head>
@@ -287,42 +287,26 @@ function renderPrizes(){
 }
 // personaje: un look nuevo en cada rango
 const looks=['Básico','Cinta rosa','Muñequeras','Mancuerna','Cascos','Medalla','Corona'];
-function avatar(l){
- const top=['#b9b4ac','#ff8db6','#8dd9ff','#ffad66','#3a3732','#d8ff4f','#8b5cf6'][l],skin='#f2c29b',hair='#5a3825',ink='#24221f';
- let o=`<svg viewBox="0 0 120 150" role="img" aria-label="Tu personaje, look ${looks[l]}">`;
- if(l===6)o+=`<path d="M34 66 L16 128 Q60 142 104 128 L86 66 Z" fill="#e8478a"/>`;
- o+=`<path d="M82 24 Q108 30 98 66 Q88 58 82 42 Z" fill="${hair}"/>
- <rect x="44" y="104" width="13" height="32" rx="6" fill="${ink}"/><rect x="63" y="104" width="13" height="32" rx="6" fill="${ink}"/>
- <rect x="38" y="132" width="21" height="11" rx="5" fill="${l?top:'#fff'}" stroke="${ink}" stroke-width="2"/><rect x="61" y="132" width="21" height="11" rx="5" fill="${l?top:'#fff'}" stroke="${ink}" stroke-width="2"/>
- <path d="M40 70 L24 96" stroke="${skin}" stroke-width="11" stroke-linecap="round"/><path d="M80 70 L96 96" stroke="${skin}" stroke-width="11" stroke-linecap="round"/>
- <path d="M42 64 Q60 56 78 64 L74 94 L46 94 Z" fill="${top}"/><path d="M46 93 L74 93 L78 110 L62 110 L60 102 L58 110 L42 110 Z" fill="${ink}"/>
- <circle cx="60" cy="36" r="26" fill="${skin}"/><path d="M34 36 Q32 8 60 9 Q89 8 86 38 Q72 34 66 20 Q54 34 34 36 Z" fill="${hair}"/>
- <circle cx="51" cy="40" r="3" fill="${ink}"/><circle cx="70" cy="40" r="3" fill="${ink}"/><path d="M52 49 Q60 56 69 49" fill="none" stroke="${ink}" stroke-width="2.5" stroke-linecap="round"/>
- <circle cx="44" cy="47" r="3.5" fill="#ff8db6" opacity=".6"/><circle cx="77" cy="47" r="3.5" fill="#ff8db6" opacity=".6"/>`;
- if(l>=1&&l<6)o+=`<path d="M36 24 Q60 12 85 24" fill="none" stroke="#ff4f93" stroke-width="5" stroke-linecap="round"/>`;
- if(l>=2)o+=`<circle cx="27" cy="91" r="6" fill="#fff" stroke="${ink}" stroke-width="2"/><circle cx="93" cy="91" r="6" fill="#fff" stroke="${ink}" stroke-width="2"/>`;
- if(l===3)o+=`<g fill="${ink}"><rect x="84" y="97" width="28" height="5" rx="2"/><rect x="82" y="90" width="8" height="19" rx="3"/><rect x="106" y="90" width="8" height="19" rx="3"/></g>`;
- if(l===4||l===5)o+=`<path d="M33 37 Q30 5 60 5 Q92 5 88 37" fill="none" stroke="${ink}" stroke-width="5"/><rect x="28" y="32" width="10" height="17" rx="5" fill="#8dd9ff" stroke="${ink}" stroke-width="2"/><rect x="82" y="32" width="10" height="17" rx="5" fill="#8dd9ff" stroke="${ink}" stroke-width="2"/>`;
- if(l>=5)o+=`<path d="M50 63 L60 78 L70 63" fill="none" stroke="#e8478a" stroke-width="4"/><circle cx="60" cy="81" r="7" fill="#ffd23f" stroke="${ink}" stroke-width="2"/>`;
- if(l===6)o+=`<path d="M42 16 L40 0 L51 8 L60 -1 L69 8 L80 0 L78 16 Z" fill="#ffd23f" stroke="${ink}" stroke-width="2" stroke-linejoin="round"/><g fill="#ffd23f" font-size="17"><text x="4" y="40">✦</text><text x="103" y="62">✦</text></g>`;
- return o+'</svg>';
-}
+function avatar(l){return `<img src="personaje-${l}.webp" alt="Tu personaje, look ${looks[l]}">`}
 function chosenLook(){const r=currentRank();return Number.isInteger(data.look)&&data.look>=0&&data.look<=r?data.look:r}
-// montaña: cada rango ocupa el mismo tramo
-const trail=[[34,218],[112,196],[206,178],[118,150],[198,122],[136,92],[180,48]];
+// montaña: puntos del camino del dibujo (1536x1024) y dónde cae cada rango
+const path=[[570,975],[490,920],[350,885],[300,855],[370,830],[500,805],[700,775],[850,750],[910,730],[880,705],[760,670],[660,650],[630,645],[690,628],[820,600],[960,575],[1010,560],[985,535],[900,505],[820,485],[780,462],[840,440],[960,410],[1045,385],[1010,355],[930,325],[902,310],[915,295],[1000,270],[1075,242],[1040,220],[960,202],[915,196]];
+const flags=[0,3,8,12,16,20,32];
 function mountain(){
  const r=currentRank(),i=Math.min(r,5),frac=r===6?1:(data.gymTotal-ranks[i].at)/(ranks[i+1].at-ranks[i].at);
- const x=trail[i][0]+(trail[i+1][0]-trail[i][0])*frac,y=trail[i][1]+(trail[i+1][1]-trail[i][1])*frac;
- const line=pts=>pts.map(p=>p.join(',')).join(' ');
+ const pts=path.map(([a,b])=>[a*360/1536,b*240/1024]);
+ const seg=pts.slice(flags[i],flags[i+1]+1),len=seg.slice(1).map((p,n)=>Math.hypot(p[0]-seg[n][0],p[1]-seg[n][1]));
+ let left=frac*len.reduce((a,b)=>a+b,0),n=0;
+ while(n<len.length-1&&left>len[n]){left-=len[n];n++}
+ const t=Math.min(1,left/len[n]),x=seg[n][0]+(seg[n+1][0]-seg[n][0])*t,y=seg[n][1]+(seg[n+1][1]-seg[n][1])*t;
+ const walked=[...pts.slice(0,flags[i]+n+1),[x,y]].map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ');
  let o=`<svg viewBox="0 0 360 240" role="img" aria-label="Tu montaña: ${data.gymTotal} de 80 entrenos">
- <circle cx="305" cy="46" r="24" fill="#ffd23f"/><path d="M0 240 L70 130 L140 240 Z M220 240 L300 110 L360 200 L360 240 Z" fill="#a9c9dd"/>
- <path d="M0 240 L180 36 L360 240 Z" fill="#6f8f6a"/><path d="M180 36 L221 82 L200 76 L186 90 L168 75 L141 80 Z" fill="#fff"/>
- <polyline points="${line(trail)}" fill="none" stroke="#fffdf9" stroke-width="4" stroke-dasharray="3 8" stroke-linecap="round"/>
- <polyline points="${line([...trail.slice(0,i+1),[x,y]])}" fill="none" stroke="#d8ff4f" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`;
- trail.forEach(([fx,fy],n)=>{if(!n)return;const got=data.gymTotal>=ranks[n].at,left=n%2===1&&n>1;
-  o+=`<line x1="${fx}" y1="${fy}" x2="${fx}" y2="${fy-19}" stroke="#24221f" stroke-width="2"/><path d="M${fx} ${fy-19} l${left?-15:15} 5 l${left?15:-15} 5 Z" fill="${got?'#ff8db6':'#d8d3ca'}" stroke="#24221f" stroke-width="1"/>
-  <text x="${n===6?fx+20:fx+(left?-19:19)}" y="${fy-10}" text-anchor="${n===6||!left?'start':'end'}" font-size="9" font-weight="900" fill="#24221f" stroke="#fff" stroke-width="3" paint-order="stroke">${ranks[n].name}</text>`});
- o+=`<g transform="translate(${x-17} ${y-40})"><svg width="34" height="43" viewBox="0 0 120 150">${avatar(chosenLook()).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg></g></svg>`;
+ <image href="montana.webp" width="360" height="240"/>
+ <polyline points="${walked}" fill="none" stroke="#ff4f93" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+ flags.forEach((f,k)=>{if(!k)return;const [fx,fy]=pts[f],got=data.gymTotal>=ranks[k].at,toLeft=k%2===1;
+  o+=`<line x1="${fx}" y1="${fy}" x2="${fx}" y2="${fy-17}" stroke="#24221f" stroke-width="1.5"/><path d="M${fx} ${fy-17} l${toLeft?-13:13} 4.5 l${toLeft?13:-13} 4.5 Z" fill="${got?'#ff8db6':'#f5f0e8'}" stroke="#24221f" stroke-width="1"/>
+  <text x="${fx+(toLeft?-16:16)}" y="${fy-9}" text-anchor="${toLeft?'end':'start'}" font-size="8.5" font-weight="900" fill="#24221f" stroke="#fff" stroke-width="2.5" paint-order="stroke">${ranks[k].name}</text>`});
+ o+=`<image href="personaje-${chosenLook()}.webp" x="${x-22}" y="${y-48}" width="44" height="50" preserveAspectRatio="xMidYMax meet"/></svg>`;
  document.getElementById('mountain').innerHTML=o;
  document.getElementById('mountainText').textContent=r===6?'🏔️ ¡Estás en la cima!':`🏔️ ${ranks[r+1].at-data.gymTotal} entrenos hasta la bandera ${ranks[r+1].name} · ${80-data.gymTotal} hasta la cima`;
 }
