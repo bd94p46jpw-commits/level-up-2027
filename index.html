@@ -55,6 +55,18 @@ main{max-width:520px;margin:auto;padding:18px 17px 38px}
 .weeknav button:disabled{opacity:.35;cursor:default}
 .backup{display:flex;justify-content:center;gap:8px;margin-top:14px;flex-wrap:wrap}
 .toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:var(--ink);color:white;padding:12px 17px;border-radius:30px;font-size:12px;font-weight:900;opacity:0;pointer-events:none;transition:.25s;white-space:nowrap;z-index:5}.toast.show{opacity:1;transform:translate(-50%,0)}
+.party{position:fixed;inset:0;z-index:10;background:#24221fe8;display:flex;align-items:center;justify-content:center;padding:24px;overflow:hidden}
+.party[hidden]{display:none}
+.party-card{background:var(--lime);border-radius:30px;padding:30px 24px 24px;text-align:center;width:100%;max-width:340px;position:relative;z-index:1;animation:pop .45s cubic-bezier(.2,1.5,.4,1)}
+.party-card .big{font-size:84px;line-height:1.1}
+.party-card small{display:block;font-size:11px;font-weight:900;letter-spacing:2px;margin-top:12px}
+.party-card h2{font-size:32px;letter-spacing:-1.5px;line-height:1.05;margin:8px 0 10px}
+.party-card p{font-size:14px;font-weight:750;line-height:1.4;margin:0 0 20px}
+.party-card button{border:0;background:var(--ink);color:white;border-radius:30px;padding:14px 30px;font-family:inherit;font-size:14px;font-weight:900;cursor:pointer}
+.confetti{position:absolute;top:-20px;width:10px;height:16px;border-radius:3px;animation:fall linear forwards}
+@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@media(prefers-reduced-motion:reduce){.party-card{animation:none}.confetti{display:none}}
 @media(min-width:500px){main{padding-top:25px}.hero{padding:25px}}
 </style>
 </head>
@@ -117,6 +129,15 @@ main{max-width:520px;margin:auto;padding:18px 17px 38px}
  <button class="reset" id="reset">Reiniciar progreso</button>
 </main>
 <div class="toast" id="toast"></div>
+<div class="party" id="party" role="dialog" aria-modal="true" aria-labelledby="partyTitle" hidden>
+ <div class="party-card">
+  <div class="big" id="partyIcon"></div>
+  <small id="partyKind"></small>
+  <h2 id="partyTitle"></h2>
+  <p id="partyText"></p>
+  <button id="partyClose">¡VAMOS!</button>
+ </div>
+</div>
 <script>
 const KEY='levelup_2027_v2';
 const ids=['legA','upperA','legB','upperB','runA','runB'];
@@ -191,23 +212,62 @@ function render(){
  else if(gym===0)msg='✨ Tu primera sesión te está esperando. ¡A por ella!';
  else msg=`⚡ Vas ${gym}/4 esta semana. ${4-gym} ${4-gym===1?'sesión pendiente':'sesiones pendientes'} para completar el reto.`;
  if(past)msg=`📅 Semana ${wi}: lo que marques aquí también suma XP y rango.`;
+ if(!past&&gym===4&&runs===1)msg='🏃‍♀️ Gym completado y 1 running. ¡Te falta 1 para la semana perfecta!';
+ if(!past&&gym===4&&runs===2)msg='🌟 ¡SEMANA PERFECTA! 6 de 6.';
  document.getElementById('message').textContent=msg;
  const badges={first:data.gymTotal>=1,week:Object.values(data.history).some(v=>countGym(v)>=4),runner:Object.values(data.history).some(v=>v.runA&&v.runB),12:data.gymTotal>=12,24:data.gymTotal>=24,40:data.gymTotal>=40};
  let unlocked=0;document.querySelectorAll('.badgebox').forEach(el=>{let yes=!!badges[el.dataset.badge];el.classList.toggle('unlocked',yes);if(yes)unlocked++});
  document.getElementById('badgeCount').textContent=`${unlocked} / 6`;
  save();
 }
+// celebraciones
+const badgeInfo={first:['🌱','FIRST STEP','Tu primer entreno de gym. Ya has empezado.'],week:['🏁','WEEK DONE','Tu primera semana con las 4 sesiones de gym.'],runner:['🏃‍♀️','RUNNER ERA','Las dos salidas de running en una misma semana.'],12:['💪','BUILDER','12 entrenos de gym.'],24:['✨','SHAPER','24 entrenos de gym.'],40:['👑','ATHLETE','40 entrenos de gym.']};
+function snapshot(wk){
+ const o=data.done[wk]||{},h=Object.values(data.history);
+ return {rank:currentRank(),gym:countGym(o),all:ids.filter(id=>o[id]).length,
+  badges:{first:data.gymTotal>=1,week:h.some(v=>countGym(v)>=4),runner:h.some(v=>v.runA&&v.runB),12:data.gymTotal>=12,24:data.gymTotal>=24,40:data.gymTotal>=40}};
+}
+function celebrations(before,after,wk){
+ const list=[];
+ // cada celebración sale una sola vez, aunque se desmarque y se vuelva a marcar
+ const add=(key,icon,kind,title,text)=>{if(data.awarded[key])return;data.awarded[key]=true;list.push({icon,kind,title,text})};
+ Object.keys(badgeInfo).forEach(k=>{
+  if(before.badges[k]||!after.badges[k])return;
+  const [icon,name,text]=badgeInfo[k];add('badge-'+k,icon,'LOGRO DESBLOQUEADO',name,text);
+ });
+ if(after.rank>before.rank)add('rank-'+after.rank,'🚀','SUBES DE RANGO',ranks[after.rank].name,ranks[after.rank].desc);
+ if(before.gym<4&&after.gym===4){if(!before.badges.week)data.awarded['week-'+wk]=true;else add('week-'+wk,'🏆','RETO SEMANAL','¡SEMANA COMPLETADA!','Las 4 sesiones de gym, hechas.');}
+ if(before.all<6&&after.all===6)add('perfect-'+wk,'🌟','6 DE 6','¡SEMANA PERFECTA!','4 de gym y 2 de running. No te has dejado nada.');
+ return list;
+}
+let queue=[];
+function nextParty(){
+ const box=document.getElementById('party'),c=queue.shift();
+ box.querySelectorAll('.confetti').forEach(el=>el.remove());
+ if(!c){box.hidden=true;return}
+ ['Icon','Kind','Title','Text'].forEach(k=>document.getElementById('party'+k).textContent=c[k.toLowerCase()]);
+ const card=box.querySelector('.party-card');card.style.animation='none';box.hidden=false;void card.offsetWidth;card.style.animation='';
+ const colors=['#d8ff4f','#ff8db6','#8dd9ff','#ffad66','#fffdf9'];
+ for(let i=0;i<70;i++){
+  const el=document.createElement('i');el.className='confetti';
+  el.style.cssText=`left:${Math.random()*100}%;background:${colors[i%5]};animation-duration:${1.8+Math.random()*1.8}s;animation-delay:${Math.random()*.6}s`;
+  box.appendChild(el);
+ }
+}
+document.getElementById('partyClose').addEventListener('click',nextParty);
 function toast(t){let el=document.getElementById('toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),1700)}
 document.getElementById('checks').addEventListener('click',(event)=>{
  const btn=event.target.closest('button.check');
  if(!btn)return;
  const id=btn.dataset.id;ensureWeek();
- const wk=viewKey(),obj=data.done[wk]||(data.done[wk]={}),was=!!obj[id];
+ const wk=viewKey(),obj=data.done[wk]||(data.done[wk]={}),was=!!obj[id],before=snapshot(wk);
  obj[id]=!was;
  if(id.startsWith('run'))data.xp+=was?-10:10;
  else {data.xp+=was?-25:25;data.gymTotal=Math.max(0,data.gymTotal+(was?-1:1))}
  data.history[wk]={...obj};
+ const news=was?[]:celebrations(before,snapshot(wk),wk);
  save();render();
+ if(news.length){queue=news;nextParty()}
  toast(was?'Check desmarcado':(id.startsWith('run')?'🏃‍♀️ +10 XP':'💥 +25 XP · ¡BIEN HECHO!'));
 });
 document.getElementById('reset').addEventListener('click',()=>{
