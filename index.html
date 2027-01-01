@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f0e8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="LEVEL UP">
+<title>LEVEL UP · 2027</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--ink:#24221f;--paper:#f5f0e8;--lime:#d8ff4f;--pink:#ff8db6;--blue:#8dd9ff;--orange:#ffad66;--muted:#77736d;--line:#ded8ce;--card:#fffdf9}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif}
+main{max-width:520px;margin:auto;padding:18px 17px 38px}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:900;letter-spacing:1.5px}
+.pill{background:var(--ink);color:white;border-radius:30px;padding:8px 12px;font-size:10px;letter-spacing:1px}
+.hero{margin-top:17px;background:var(--lime);border-radius:27px;padding:21px 20px 19px;position:relative;overflow:hidden}
+.hero:after{content:"↗";position:absolute;right:13px;top:-23px;font-size:120px;font-weight:1000;opacity:.1;transform:rotate(8deg)}
+.eyebrow{font-size:10px;font-weight:900;letter-spacing:2px}.week{font-size:clamp(36px,10vw,52px);font-weight:1000;letter-spacing:-3px;line-height:1;margin:7px 0 10px}
+.hero p{font-size:13px;font-weight:700;margin:0;max-width:85%;line-height:1.35}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:11px}
+.stat{background:var(--card);border-radius:18px;padding:13px 14px;border:1px solid var(--line)}
+.stat small{display:block;color:var(--muted);font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase}
+.stat strong{display:block;font-size:27px;letter-spacing:-1px;margin-top:2px}
+.section{display:flex;justify-content:space-between;align-items:end;margin:23px 2px 10px}
+.section h2{font-size:17px;margin:0;letter-spacing:-.4px}.section span{font-size:10px;color:var(--muted);font-weight:800}
+.progress-card{background:var(--ink);color:white;border-radius:22px;padding:17px;margin-top:10px}
+.rankline{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.rankname{font-size:23px;font-weight:1000;letter-spacing:-1px}.ranktag{background:var(--pink);color:var(--ink);font-size:10px;font-weight:1000;padding:7px 10px;border-radius:20px;white-space:nowrap}
+.rankdesc{font-size:11px;color:#d4d0ca;margin:7px 0 14px;line-height:1.4}
+.track{height:11px;background:#514e49;border-radius:20px;overflow:hidden}.fill{height:100%;width:0;background:var(--lime);border-radius:20px;transition:width .3s ease}
+.progress-foot{display:flex;justify-content:space-between;font-size:10px;color:#d4d0ca;font-weight:800;margin-top:8px}
+.next{background:#393630;border-radius:13px;padding:10px 12px;margin-top:14px;font-size:12px;font-weight:800;line-height:1.35}
+.next b{color:var(--lime)}
+.challenge{background:var(--blue);border-radius:20px;padding:15px 16px;margin-top:12px}
+.challenge-head{display:flex;justify-content:space-between;align-items:center}.challenge-head strong{font-size:14px}.challenge-head span{font-size:10px;font-weight:900}
+.weekbar{display:flex;gap:5px;margin:12px 0 8px}.weekbar i{height:8px;flex:1;background:#ffffff8c;border-radius:10px}.weekbar i.done{background:var(--ink)}
+.challenge p{font-size:11px;font-weight:750;margin:0;line-height:1.4}
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.check{touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;border:1.5px solid var(--line);background:var(--card);border-radius:17px;padding:13px 12px;min-height:91px;text-align:left;color:var(--ink);font:inherit;cursor:pointer;transition:transform .12s,border-color .12s,background .12s;position:relative}
+.check:active{transform:scale(.97)}.check .emoji{font-size:22px;display:block;margin-bottom:7px}.check strong{font-size:12px;display:block}.check small{font-size:10px;color:var(--muted);font-weight:700}
+.check.done{background:var(--lime);border-color:var(--ink)}.check.done:after{content:"✓";position:absolute;right:12px;top:10px;font-size:19px;font-weight:1000}
+.check.run.done{background:var(--pink)}
+.message{margin-top:11px;background:#fff0d9;border-radius:16px;padding:12px 14px;font-size:12px;font-weight:850;line-height:1.4;min-height:44px}
+.badges{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.badgebox{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:11px 6px;text-align:center;opacity:.42;filter:grayscale(1)}
+.badgebox.unlocked{opacity:1;filter:none;border-color:var(--ink);background:#fff}
+.badgebox span{display:block;font-size:23px}.badgebox b{display:block;font-size:9px;margin-top:4px}
+.footer{font-size:10px;color:var(--muted);text-align:center;line-height:1.5;margin:20px 8px 0}
+.reset{display:block;margin:16px auto 0;border:0;background:none;color:var(--muted);font-family:inherit;font-size:10px;font-weight:700;text-decoration:underline;cursor:pointer}
+.weeknav{display:flex;justify-content:space-between;gap:8px;margin-top:11px}
+.weeknav button,.backup button{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:30px;padding:9px 13px;font-family:inherit;font-size:11px;font-weight:900;cursor:pointer;touch-action:manipulation}
+.weeknav button:disabled{opacity:.35;cursor:default}
+.backup{display:flex;justify-content:center;gap:8px;margin-top:14px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:var(--ink);color:white;padding:12px 17px;border-radius:30px;font-size:12px;font-weight:900;opacity:0;pointer-events:none;transition:.25s;white-space:nowrap;z-index:5}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(min-width:500px){main{padding-top:25px}.hero{padding:25px}}
+</style>
+</head>
+<body>
+<main>
+ <div class="top"><span>✳ LEVEL UP</span><span class="pill">YOUR 2027 ERA</span></div>
+ <section class="hero">
+  <div class="eyebrow">TU PROGRESO · 2027</div>
+  <div class="week" id="weekTitle">SEMANA 1</div>
+  <p id="heroLine">Una semana más cerca de tu siguiente versión.</p>
+ </section>
+ <nav class="weeknav" aria-label="Cambiar de semana">
+  <button id="prevWeek">‹ Anterior</button>
+  <button id="nowWeek">Semana actual</button>
+  <button id="nextWeek">Siguiente ›</button>
+ </nav>
+ <div class="stats">
+  <div class="stat"><small>Gym completados</small><strong id="totalGym">0</strong></div>
+  <div class="stat"><small>XP total</small><strong id="xpTotal">0</strong></div>
+ </div>
+ <div class="section"><h2>Tu siguiente rango</h2><span id="rankNumber">RANGO 1 / 6</span></div>
+ <section class="progress-card">
+  <div class="rankline"><div class="rankname" id="rankName">STARTER</div><div class="ranktag" id="rankTag">✦ BEGINNER</div></div>
+  <p class="rankdesc" id="rankDesc">Estás construyendo el hábito. Cada sesión cuenta.</p>
+  <div class="track"><div class="fill" id="rankFill"></div></div>
+  <div class="progress-foot"><span id="rankProgress">0 / 4 entrenos</span><span id="rankPercent">0%</span></div>
+  <div class="next" id="rankNext">Te quedan <b>4 entrenos</b> para subir de rango.</div>
+ </section>
+ <div class="section"><h2 id="challengeTitle">Reto de esta semana</h2><span id="daysLeft">QUEDAN 7 DÍAS</span></div>
+ <section class="challenge">
+  <div class="challenge-head"><strong>4 sesiones de GYM</strong><span id="weeklyCount">0 / 4</span></div>
+  <div class="weekbar"><i></i><i></i><i></i><i></i></div>
+  <p id="challengeText">Completa tus 4 sesiones. Tú puedes con esto.</p>
+ </section>
+ <div class="section"><h2>Haz que cuente</h2><span>TAP PARA MARCAR ✓</span></div>
+ <div class="checks" id="checks">
+  <button class="check" data-id="legA"><span class="emoji">🍑</span><strong>PIERNA A</strong><small>Glúteos + isquios</small></button>
+  <button class="check" data-id="upperA"><span class="emoji">💪</span><strong>UPPER A</strong><small>Tren superior</small></button>
+  <button class="check" data-id="legB"><span class="emoji">⚡</span><strong>PIERNA B</strong><small>Glúteos + cuádriceps</small></button>
+  <button class="check" data-id="upperB"><span class="emoji">🔥</span><strong>UPPER B</strong><small>Tren superior</small></button>
+  <button class="check run" data-id="runA"><span class="emoji">🏃‍♀️</span><strong>RUNNING 01</strong><small>Salir a moverte</small></button>
+  <button class="check run" data-id="runB"><span class="emoji">🌈</span><strong>RUNNING 02</strong><small>Un paso más</small></button>
+ </div>
+ <div class="message" id="message" aria-live="polite">✨ Tu primera sesión te está esperando. ¡A por ella!</div>
+ <div class="section"><h2>Logros desbloqueados</h2><span id="badgeCount">0 / 6</span></div>
+ <div class="badges" id="badges">
+  <div class="badgebox" data-badge="first"><span>🌱</span><b>FIRST STEP</b></div>
+  <div class="badgebox" data-badge="week"><span>🏁</span><b>WEEK DONE</b></div>
+  <div class="badgebox" data-badge="runner"><span>🏃‍♀️</span><b>RUNNER ERA</b></div>
+  <div class="badgebox" data-badge="12"><span>💪</span><b>BUILDER</b></div>
+  <div class="badgebox" data-badge="24"><span>✨</span><b>SHAPER</b></div>
+  <div class="badgebox" data-badge="40"><span>👑</span><b>ATHLETE</b></div>
+ </div>
+ <p class="footer">No necesitas hacerlo perfecto. Solo seguir apareciendo.<br>Tu progreso se guarda en este dispositivo.</p>
+ <div class="backup">
+  <button id="export">Guardar copia</button>
+  <button id="import">Recuperar copia</button>
+  <input type="file" id="importFile" accept=".json,application/json" hidden>
+ </div>
+ <button class="reset" id="reset">Reiniciar progreso</button>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+const KEY='levelup_2027_v2';
+const ids=['legA','upperA','legB','upperB','runA','runB'];
+const gymIds=['legA','upperA','legB','upperB'];
+const ranks=[
+ {name:'STARTER',tag:'✦ BEGINNER',at:0,desc:'Estás construyendo el hábito. Cada sesión cuenta.'},
+ {name:'STRONGER',tag:'✦ GETTING STRONG',at:4,desc:'Primer hito: ya estás creando una rutina y ganando confianza.'},
+ {name:'BUILDER',tag:'✦ BUILDING POWER',at:12,desc:'Con varias semanas de práctica, puedes empezar a notar más fuerza y mejor técnica.'},
+ {name:'SHAPER',tag:'✦ VISIBLE PROGRESS',at:24,desc:'Momento de buscar esos primeros cambios sutiles en cómo te ves y cómo te sientes.'},
+ {name:'ATHLETE',tag:'✦ LEVEL UP',at:40,desc:'La constancia empieza a acumularse. Dale tiempo al músculo para desarrollarse.'},
+ {name:'ELITE',tag:'✦ NEW VERSION',at:60,desc:'Has sostenido el trabajo durante meses. Tu fuerza y tu físico pueden reflejarlo.'},
+ {name:'ICON',tag:'✦ UNSTOPPABLE',at:80,desc:'Una etapa completa de compromiso. Esto ya forma parte de ti.'}
+];
+const fresh=()=>({startDate:null,done:{},history:{},gymTotal:0,xp:0,awarded:{}});
+let data=load();
+function load(){try{return {...fresh(),...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){return fresh()}}
+function save(){localStorage.setItem(KEY,JSON.stringify(data))}
+function dateKey(d=new Date()){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+function monday(d){let x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x}
+function weekKey(d=new Date()){return dateKey(monday(d))}
+function ensureWeek(){
+ if(!data.startDate){data.startDate=dateKey();save()}
+ const wk=weekKey();
+ if(!data.done[wk]) data.done[wk]={};
+ return wk;
+}
+let viewed=null; // null = semana actual
+function startWeek(){return weekKey(new Date(data.startDate+'T12:00:00'))}
+function keyDate(k){return new Date(k+'T12:00:00')}
+function viewKey(){return viewed||weekKey()}
+function weekNumber(k){return Math.max(1,Math.round((monday(keyDate(k))-monday(keyDate(startWeek())))/604800000)+1)}
+function shiftWeek(n){const d=keyDate(viewKey());d.setDate(d.getDate()+7*n);const k=weekKey(d);viewed=k>=weekKey()?null:(k<startWeek()?startWeek():k);render()}
+function getWeek(){return data.done[viewKey()]||{}}
+function countGym(o){return gymIds.filter(id=>o[id]).length}
+function currentRank(){let idx=0;for(let i=0;i<ranks.length;i++){if(data.gymTotal>=ranks[i].at)idx=i}return idx}
+function render(){
+ ensureWeek();
+ const past=viewKey()<weekKey(),done=getWeek(),gym=countGym(done),runs=ids.filter(x=>x.startsWith('run')&&done[x]).length;
+ const wi=weekNumber(viewKey());
+ const from=keyDate(viewKey()),to=keyDate(viewKey());to.setDate(to.getDate()+6);
+ const short=d=>d.toLocaleDateString('es-ES',{day:'numeric',month:'short'});
+ document.getElementById('prevWeek').disabled=viewKey()<=startWeek();
+ document.getElementById('nextWeek').disabled=!past;
+ document.getElementById('nowWeek').disabled=!past;
+ document.getElementById('challengeTitle').textContent=past?`Reto de la semana ${wi}`:'Reto de esta semana';
+ document.getElementById('weekTitle').textContent='SEMANA '+wi;
+ document.getElementById('heroLine').textContent= gym===4?'RETO SEMANAL COMPLETADO. ¡TE LO HAS GANADO!':'Cada check te acerca a una versión más fuerte de ti.';
+ if(past)document.getElementById('heroLine').textContent=`Estás viendo una semana pasada: ${short(from)} – ${short(to)}.`;
+ document.getElementById('totalGym').textContent=data.gymTotal;
+ document.getElementById('xpTotal').textContent=data.xp;
+ document.getElementById('weeklyCount').textContent=gym+' / 4';
+ document.querySelectorAll('.weekbar i').forEach((el,i)=>el.classList.toggle('done',i<gym));
+ const now=new Date(),end=monday(now);end.setDate(end.getDate()+6);end.setHours(23,59,59,999);
+ const days=Math.max(0,Math.ceil((end-now)/86400000));
+ document.getElementById('daysLeft').textContent=gym===4?'RETO COMPLETADO':past?'SEMANA CERRADA':`QUEDAN ${days} ${days===1?'DÍA':'DÍAS'}`;
+ document.getElementById('challengeText').textContent=gym===4?'🏆 Semana completada. Has cumplido tu objetivo de gimnasio.':past?`Aquí hay ${gym} de 4 entrenos de gym. Si te faltó apuntar alguno, márcalo.`:`Te ${4-gym===1?'queda':'quedan'} ${4-gym} ${4-gym===1?'entreno':'entrenos'} de gym para completar tu reto semanal.`;
+ const r=currentRank(),next=ranks[Math.min(r+1,ranks.length-1)],prev=ranks[r];
+ const inRank=data.gymTotal-prev.at,needed=next.at-prev.at,remain=Math.max(0,next.at-data.gymTotal),pct=r===ranks.length-1?100:Math.min(100,inRank/needed*100);
+ document.getElementById('rankNumber').textContent=`RANGO ${r+1} / ${ranks.length}`;
+ document.getElementById('rankName').textContent=prev.name;
+ document.getElementById('rankTag').textContent=prev.tag;
+ document.getElementById('rankDesc').textContent=prev.desc;
+ document.getElementById('rankFill').style.width=pct+'%';
+ document.getElementById('rankProgress').textContent=r===ranks.length-1?'RANGO MÁXIMO':`${inRank} / ${needed} entrenos`;
+ document.getElementById('rankPercent').textContent=Math.round(pct)+'%';
+ document.getElementById('rankNext').innerHTML=r===ranks.length-1?'🏆 <b>Rango máximo desbloqueado.</b> Sigue construyendo tu progreso.':`Te ${remain===1?'queda':'quedan'} <b>${remain} ${remain===1?'entreno':'entrenos'}</b> para subir a ${next.name}.`;
+ document.querySelectorAll('.check').forEach(btn=>{const on=!!done[btn.dataset.id];btn.classList.toggle('done',on);btn.setAttribute('aria-pressed',String(on))});
+ let msg;
+ if(gym===4)msg='🏆 ¡SEMANA COMPLETADA! Has cumplido tus 4 sesiones. A celebrarlo.';
+ else if(remain===1)msg='🚀 ¡A un entreno de subir de rango! No lo dejes para después.';
+ else if(gym===3)msg='🔥 ¡Solo te queda 1 sesión para cerrar el reto de esta semana!';
+ else if(gym===0)msg='✨ Tu primera sesión te está esperando. ¡A por ella!';
+ else msg=`⚡ Vas ${gym}/4 esta semana. ${4-gym} ${4-gym===1?'sesión pendiente':'sesiones pendientes'} para completar el reto.`;
+ if(past)msg=`📅 Semana ${wi}: lo que marques aquí también suma XP y rango.`;
+ document.getElementById('message').textContent=msg;
+ const badges={first:data.gymTotal>=1,week:Object.values(data.history).some(v=>countGym(v)>=4),runner:Object.values(data.history).some(v=>v.runA&&v.runB),12:data.gymTotal>=12,24:data.gymTotal>=24,40:data.gymTotal>=40};
+ let unlocked=0;document.querySelectorAll('.badgebox').forEach(el=>{let yes=!!badges[el.dataset.badge];el.classList.toggle('unlocked',yes);if(yes)unlocked++});
+ document.getElementById('badgeCount').textContent=`${unlocked} / 6`;
+ save();
+}
+function toast(t){let el=document.getElementById('toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),1700)}
+document.getElementById('checks').addEventListener('click',(event)=>{
+ const btn=event.target.closest('button.check');
+ if(!btn)return;
+ const id=btn.dataset.id;ensureWeek();
+ const wk=viewKey(),obj=data.done[wk]||(data.done[wk]={}),was=!!obj[id];
+ obj[id]=!was;
+ if(id.startsWith('run'))data.xp+=was?-10:10;
+ else {data.xp+=was?-25:25;data.gymTotal=Math.max(0,data.gymTotal+(was?-1:1))}
+ data.history[wk]={...obj};
+ save();render();
+ toast(was?'Check desmarcado':(id.startsWith('run')?'🏃‍♀️ +10 XP':'💥 +25 XP · ¡BIEN HECHO!'));
+});
+document.getElementById('reset').addEventListener('click',()=>{
+ if(confirm('¿Seguro que quieres borrar todo tu progreso? Esta acción no se puede deshacer.')){data=fresh();viewed=null;save();render();toast('Progreso reiniciado')}
+});
+document.getElementById('prevWeek').addEventListener('click',()=>shiftWeek(-1));
+document.getElementById('nextWeek').addEventListener('click',()=>shiftWeek(1));
+document.getElementById('nowWeek').addEventListener('click',()=>{viewed=null;render()});
+// al volver a la app, mostrar la semana en curso
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){viewed=null;render()}});
+// copia de seguridad
+document.getElementById('export').addEventListener('click',async()=>{
+ const name=`level-up-copia-${dateKey()}.json`,file=new File([JSON.stringify(data)],name,{type:'application/json'});
+ if(navigator.canShare&&navigator.canShare({files:[file]})){
+  try{await navigator.share({files:[file]});return}catch(e){if(e.name==='AbortError')return}
+ }
+ const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+});
+document.getElementById('import').addEventListener('click',()=>document.getElementById('importFile').click());
+document.getElementById('importFile').addEventListener('change',async event=>{
+ const file=event.target.files[0];event.target.value='';
+ if(!file)return;
+ let copy;
+ try{copy=JSON.parse(await file.text())}catch(e){copy=null}
+ const obj=v=>v&&typeof v==='object'&&!Array.isArray(v);
+ if(!obj(copy)||!/^\d{4}-\d{2}-\d{2}$/.test(copy.startDate)||!obj(copy.done)||!obj(copy.history)||!Number.isInteger(copy.gymTotal)||!Number.isInteger(copy.xp)){toast('Ese archivo no es una copia válida');return}
+ if(!confirm('¿Reemplazar el progreso actual por el de la copia?'))return;
+ data={...fresh(),...copy};viewed=null;save();render();toast('Copia recuperada ✓');
+});
+render();
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+}
+</script>
+</body></html>

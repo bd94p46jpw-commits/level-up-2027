@@ -1,0 +1,31 @@
+# LEVEL UP · 2027 — instalación en iPhone
+
+Esta carpeta contiene una PWA (aplicación web instalable) que puedes añadir a la pantalla de inicio del iPhone. Se abre a pantalla completa y guarda el progreso localmente en ese dispositivo.
+
+## Publicarla gratis con GitHub Pages
+
+1. Entra en https://github.com y crea una cuenta si no tienes una.
+2. Crea un repositorio nuevo. Puedes llamarlo `level-up-2027`.
+3. Sube **todos los archivos** de esta carpeta a la raíz del repositorio (`index.html`, `manifest.webmanifest`, `sw.js`, `icon-192.png`, `icon-512.png`).
+4. En el repositorio, abre **Settings → Pages**.
+5. En “Build and deployment”, selecciona **Deploy from a branch**, elige `main` y `/ (root)`, y guarda.
+6. GitHub te mostrará una dirección parecida a `https://TU-USUARIO.github.io/level-up-2027/`.
+
+## Añadirla a la pantalla de inicio
+
+1. Abre esa dirección en **Safari** (no dentro de ChatGPT).
+2. Pulsa el botón **Compartir** de Safari.
+3. Selecciona **Añadir a pantalla de inicio**.
+4. Activa “Abrir como app” si aparece y pulsa **Añadir**.
+
+## Importante sobre el widget
+
+La app ya puede instalarse como aplicación web, pero un widget nativo de iOS que muestre los datos actualizados necesita un puente de sincronización compartido entre la web y el widget. La versión actual guarda datos en el almacenamiento local de la app; Scriptable no puede leer ese almacenamiento directamente. No quiero darte un widget que muestre cifras falsas o que no se actualice. El siguiente paso será conectar ambos a un almacenamiento compartido y preparar el widget de Scriptable.
+
+## Copia de seguridad
+
+Al final de la app, “Guardar copia” crea un archivo con tu progreso (guárdalo en Archivos o iCloud). “Recuperar copia” lo vuelve a cargar.
+
+## Actualizar la app
+
+Sube los archivos nuevos al mismo repositorio. Con conexión, la app carga la versión nueva al volver a abrirla (puede tardar unos minutos en publicarse).
