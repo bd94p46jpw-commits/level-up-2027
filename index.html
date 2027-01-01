@@ -53,7 +53,7 @@ main{max-width:520px;margin:auto;padding:18px 17px 38px}
 .message{margin-top:11px;background:#fff0d9;border-radius:16px;padding:12px 14px;font-size:12px;font-weight:850;line-height:1.4;min-height:44px}
 .badges{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .badgebox{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:11px 6px;text-align:center;opacity:.42;filter:grayscale(1)}
-.badgebox.unlocked{opacity:1;filter:none;border-color:var(--ink);background:#fff}
+.badgebox.unlocked,.prize.won{cursor:pointer}.badgebox.unlocked{opacity:1;filter:none;border-color:var(--ink);background:#fff}
 .badgebox span{display:block;font-size:23px}.badgebox b{display:block;font-size:9px;margin-top:4px}
 .footer{font-size:10px;color:var(--muted);text-align:center;line-height:1.5;margin:20px 8px 0}
 .reset{display:block;margin:16px auto 0;border:0;background:none;color:var(--muted);font-family:inherit;font-size:10px;font-weight:700;text-decoration:underline;cursor:pointer}
@@ -254,7 +254,7 @@ function renderPrizes(){
   const hide=p.secret&&!got;
   const sub=got?`¡GANADO! ${p.label}`:hide?'Se descubre cuando te lo ganes':`${p.label} · ${Math.min(run,p.weeks)} / ${p.weeks} semanas`;
   const bar=got||hide?'':`<div class="track"><div class="fill" style="width:${run/p.weeks*100}%"></div></div>`;
-  return `<div class="prize${got?' won':''}"><span>${hide?'🔒':p.icon}</span><div><b>${hide?'PREMIO SECRETO':p.name}</b><small>${sub}</small>${bar}</div></div>`;
+  return `<div class="prize${got?' won':''}" data-weeks="${p.weeks}"><span>${hide?'🔒':p.icon}</span><div><b>${hide?'PREMIO SECRETO':p.name}</b><small>${sub}</small>${bar}</div></div>`;
  }).join('');
  document.getElementById('prizeCount').textContent=`${won} / ${prizes.length}`;
 }
@@ -267,8 +267,8 @@ function snapshot(wk){
 }
 function celebrations(before,after,wk){
  const list=[];
- // cada celebración sale una sola vez, aunque se desmarque y se vuelva a marcar
- const add=(key,icon,kind,title,text)=>{if(data.awarded[key])return;data.awarded[key]=true;list.push({icon,kind,title,text})};
+ // sale cada vez que se consigue, también al desmarcar y volver a marcar
+ const add=(key,icon,kind,title,text)=>{list.push({icon,kind,title,text})};
  Object.keys(badgeInfo).forEach(k=>{
   if(before.badges[k]||!after.badges[k])return;
   const [icon,name,text]=badgeInfo[k];add('badge-'+k,icon,'LOGRO DESBLOQUEADO',name,text);
@@ -294,6 +294,17 @@ function nextParty(){
  }
 }
 document.getElementById('partyClose').addEventListener('click',nextParty);
+// tocar un logro o premio ganado repite su celebración
+document.getElementById('badges').addEventListener('click',event=>{
+ const el=event.target.closest('.badgebox.unlocked');if(!el)return;
+ const [icon,title,text]=badgeInfo[el.dataset.badge];
+ queue=[{icon,kind:'LOGRO DESBLOQUEADO',title,text}];nextParty();
+});
+document.getElementById('prizes').addEventListener('click',event=>{
+ const el=event.target.closest('.prize.won');if(!el)return;
+ const p=prizes.find(x=>x.weeks===Number(el.dataset.weeks));
+ queue=[{icon:p.icon,kind:p.secret?'PREMIO SECRETO':'TE HAS GANADO',title:p.name,text:p.secret?'Escoge lo que sea. Te lo has ganado.':p.label+'. Date el capricho.'}];nextParty();
+});
 function toast(t){let el=document.getElementById('toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),1700)}
 document.getElementById('checks').addEventListener('click',(event)=>{
  const btn=event.target.closest('button.check');
