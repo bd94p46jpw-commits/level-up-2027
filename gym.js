@@ -3,8 +3,13 @@
 (()=>{
 const $=id=>document.getElementById(id);
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const MUSCLES={hombros:'Hombros',pecho:'Pecho',espalda:'Espalda',biceps:'Bíceps',triceps:'Tríceps',abdomen:'Abdomen',gluteos:'Glúteos',cuadriceps:'Cuádriceps',isquios:'Isquios',aductores:'Aductores',gemelos:'Gemelos'};
+const MUSCLES={hombros:'Hombros',pecho:'Pecho',espalda:'Espalda',biceps:'Bíceps',triceps:'Tríceps',abdomen:'Abdomen',lumbar:'Lumbar',antebrazo:'Antebrazo',gluteos:'Glúteos',cuadriceps:'Cuádriceps',isquios:'Isquios',aductores:'Aductores',gemelos:'Gemelos'};
 const REST=90;
+
+const LIB=window.EXERCISES;
+// músculos de un ejercicio: los de la biblioteca o, si es propio, el primero como principal
+const info=e=>LIB.find(x=>x.name===e.name)||{name:e.name,p:e.m.slice(0,1),s:e.m.slice(1),equip:'Personalizado',tip:'',timed:e.timed};
+const names=list=>list.map(m=>MUSCLES[m]||'').filter(Boolean).join(', ');
 
 // series: [kg, reps o segundos, calentamiento]
 const ex=(name,m,sets,timed)=>({name,m,timed:!!timed,sets:sets.map(([w,r,warm])=>({w,r,warm:!!warm}))});
@@ -95,8 +100,8 @@ function drawWorkout(){
  $('woName').textContent=a.name;
  $('woList').innerHTML=a.ex.map((e,i)=>{
   const last=lastOf(e.name);let n=0;
-  return `<section class="wo-ex"><div class="wo-title"><b>${esc(e.name)}</b><button data-act="delex" data-i="${i}" aria-label="Quitar ejercicio">✕</button></div>
-  <small>${e.m.map(m=>MUSCLES[m]||'').filter(Boolean).join(' · ')}</small>
+  return `<section class="wo-ex"><div class="wo-title"><b data-info="${esc(e.name)}">${esc(e.name)} ⓘ</b><button data-act="delex" data-i="${i}" aria-label="Quitar ejercicio">✕</button></div>
+  <small>${names(info(e).p)}${info(e).s.length?' · también '+names(info(e).s).toLowerCase():''}</small>
   <div class="wo-row wo-head"><span>Serie</span><span>Previo</span><span>${e.timed?'':'KG'}</span><span>${e.timed?'SEG':'REPS'}</span><span></span></div>
   ${e.sets.map((s,j)=>`<div class="wo-row${s.done?' done':''}">
    <span>${s.warm?'C':++n}</span><span class="prev">${last&&last.sets[j]?setText(last,last.sets[j]):'–'}</span>
@@ -147,6 +152,7 @@ $('workoutView').addEventListener('input',event=>{
 });
 $('workoutView').addEventListener('focusin',event=>{if(event.target.tagName==='INPUT')event.target.select()});
 $('workoutView').addEventListener('click',event=>{
+ const title=event.target.closest('[data-info]');if(title){openExercise(title.dataset.info);return}
  const b=event.target.closest('button[data-act]'),a=data.active;if(!b||!a)return;
  const act=b.dataset.act,i=Number(b.dataset.i),j=Number(b.dataset.j),e=a.ex[i];
  if(act==='done'){const s=e.sets[j];s.done=!s.done;save();drawWorkout();if(s.done)startRest();return}
@@ -165,12 +171,15 @@ $('workoutView').addEventListener('click',event=>{
  if(act==='addex'){
   const name=$('newName').value.trim().slice(0,60),m=$('newMuscle').value;
   if(!name){toast('Escribe el nombre del ejercicio');return}
-  const item=ex(name,[m],three(0,10));
+  const known=LIB.find(x=>plain(x.name)===plain(name));
+  if(a.ex.some(x=>plain(x.name)===plain(name))){toast('Ya está en este entreno');return}
+  const item=known?ex(known.name,[...known.p,...known.s],three(0,known.timed?30:10),known.timed):ex(name,[m],three(0,10));
   ownRoutines().find(x=>x.id===a.routine)?.ex.push(item);
-  a.ex.push({name,m:item.m,timed:false,sets:blankSets(item)});$('newName').value='';
+  a.ex.push({name:item.name,m:item.m,timed:item.timed,sets:blankSets(item)});$('newName').value='';
  }
  save();drawWorkout();
 });
+$('libNames').innerHTML=LIB.map(x=>`<option value="${esc(x.name)}">`).join('');
 $('newMuscle').innerHTML=Object.entries(MUSCLES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
 
 // datos para los logros
@@ -194,19 +203,66 @@ $('runSave').addEventListener('click',()=>{
 $('runUndo').addEventListener('click',()=>{if(!confirm('¿Borrar los últimos kilómetros apuntados?'))return;data.runs=runs().slice(0,-1);save();render()});
 
 // --- músculos de los últimos 7 días ---
-function muscleMap(){
- const since=Date.now()-7*864e5,count={};
- sessions().filter(s=>new Date(s.date)>=since).forEach(s=>s.ex.forEach(e=>{const n=e.sets.filter(t=>!t.warm).length;e.m.forEach(m=>count[m]=(count[m]||0)+n)}));
- const c=m=>!count[m]?'#d9d2c6':count[m]<6?'#ffb3d1':'#f0438c';
- const el=(m,x,y,rx,ry,rot=0)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${c(m)}" transform="rotate(${rot} ${x} ${y})"><title>${MUSCLES[m]}</title></ellipse>`;
+function bodySvg(color,label){
+ const el=(m,x,y,rx,ry,rot=0)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${color(m)}" transform="rotate(${rot} ${x} ${y})"><title>${MUSCLES[m]}</title></ellipse>`;
  const pair=(m,x,y,rx,ry,rot=0)=>el(m,x,y,rx,ry,rot)+el(m,120-x,y,rx,ry,-rot);
  const base='<g fill="#efe9df" stroke="#efe9df" stroke-linecap="round"><circle cx="60" cy="22" r="16"/><path d="M40 44 Q60 36 80 44 L74 90 L80 120 L40 120 L46 90 Z" stroke-width="4"/><path d="M39 50 L24 118 M81 50 L96 118" stroke-width="13" fill="none"/><path d="M49 118 L46 225 M71 118 L74 225" stroke-width="20" fill="none"/></g>';
- const front=pair('hombros',40,49,9,7,-25)+pair('pecho',50,58,10,8)+pair('biceps',33,70,5,13,14)+el('abdomen',60,86,10,19)+pair('cuadriceps',49,145,8,28,2)+pair('aductores',56,134,3.5,15,-6)+pair('gemelos',46,201,5,16);
- const back=pair('hombros',40,49,9,7,-25)+el('espalda',60,66,17,23)+pair('triceps',33,70,5,13,14)+pair('gluteos',51,115,10,12)+pair('isquios',49,154,8,25,2)+pair('gemelos',47,201,7,18);
- $('bodyMap').innerHTML=`<svg viewBox="0 0 240 245" role="img" aria-label="Músculos trabajados en los últimos 7 días">${base}${front}<g transform="translate(120 0)">${base}${back}</g><g font-size="9" font-weight="900" text-anchor="middle" fill="#77736d"><text x="60" y="243">DELANTE</text><text x="180" y="243">DETRÁS</text></g></svg>`;
- const list=Object.entries(count).sort((a,b)=>b[1]-a[1]);
- $('muscleList').innerHTML=list.length?list.map(([m,n])=>`<span>${MUSCLES[m]||''} · ${n} series</span>`).join(''):'<span>Aún no hay entrenos registrados esta semana.</span>';
+ const front=pair('hombros',40,49,9,7,-25)+pair('pecho',50,58,10,8)+pair('biceps',33,70,5,13,14)+pair('antebrazo',26,101,4,14,13)+el('abdomen',60,86,10,19)+pair('cuadriceps',49,145,8,28,2)+pair('aductores',56,134,3.5,15,-6)+pair('gemelos',46,201,5,16);
+ const back=pair('hombros',40,49,9,7,-25)+el('espalda',60,63,17,20)+el('lumbar',60,93,10,11)+pair('triceps',33,70,5,13,14)+pair('antebrazo',26,101,4,14,13)+pair('gluteos',51,115,10,12)+pair('isquios',49,154,8,25,2)+pair('gemelos',47,201,7,18);
+ return `<svg viewBox="0 0 240 245" role="img" aria-label="${label}">${base}${front}<g transform="translate(120 0)">${base}${back}</g><g font-size="9" font-weight="900" text-anchor="middle" fill="#77736d"><text x="60" y="243">DELANTE</text><text x="180" y="243">DETRÁS</text></g></svg>`;
 }
+function muscleMap(){
+ const since=Date.now()-7*864e5,count={};
+ sessions().filter(s=>new Date(s.date)>=since).forEach(s=>s.ex.forEach(e=>{
+  const n=e.sets.filter(t=>!t.warm).length,i=info(e);
+  i.p.forEach(m=>count[m]=(count[m]||0)+n);i.s.forEach(m=>count[m]=(count[m]||0)+n/2);
+ }));
+ $('bodyMap').innerHTML=bodySvg(m=>!count[m]?'#d9d2c6':count[m]<6?'#ffb3d1':'#f0438c','Músculos trabajados en los últimos 7 días');
+ const list=Object.entries(count).sort((a,b)=>b[1]-a[1]);
+ $('muscleList').innerHTML=list.length?list.map(([m,n])=>`<span>${MUSCLES[m]||''} · ${fmt(n)} series</span>`).join(''):'<span>Aún no hay entrenos registrados esta semana.</span>';
+}
+
+// --- biblioteca y ficha de ejercicio ---
+const allExercises=()=>{
+ const list=[...LIB],seen=new Set(list.map(x=>x.name));
+ routines().forEach(r=>r.ex.forEach(e=>{if(!seen.has(e.name)){seen.add(e.name);list.push(info(e))}}));
+ return list;
+};
+const plain=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function drawLibrary(){
+ const q=plain($('libSearch').value.trim()),m=$('libMuscle').value;
+ const list=allExercises().filter(x=>(!q||plain(x.name).includes(q))&&(!m||x.p.includes(m)||x.s.includes(m)))
+  .sort((a,b)=>(m?b.p.includes(m)-a.p.includes(m):0)||a.name.localeCompare(b.name,'es'));
+ $('libList').innerHTML=list.length?list.map(x=>`<button class="lib" data-ex="${esc(x.name)}"><b>${esc(x.name)}</b><small><span>${names(x.p)}</span>${x.s.length?' · '+names(x.s):''}</small></button>`).join(''):'<p class="empty">No hay ningún ejercicio con esa búsqueda.</p>';
+}
+let shown=null;
+function openExercise(name){
+ const x=allExercises().find(e=>e.name===name);if(!x)return;shown=x;
+ const b=bests(sessions()).get(name),past=sessions().filter(s=>s.ex.some(e=>e.name===name)).slice(-6).reverse();
+ $('exName').textContent=x.name;
+ $('exBody').innerHTML=`<div class="bodycard">${bodySvg(m=>x.p.includes(m)?'#f0438c':x.s.includes(m)?'#ffb3d1':'#d9d2c6',esc('Músculos de '+x.name))}
+   <p class="mkey"><i class="pri"></i>Principal<i class="sec"></i>Secundario</p></div>
+  <div class="wo-ex"><p><b>Músculo principal:</b> ${names(x.p)}</p><p><b>Secundarios:</b> ${names(x.s)||'Ninguno destacado'}</p><p><b>Material:</b> ${esc(x.equip)}</p>${x.tip?`<p>💡 ${esc(x.tip)}</p>`:''}</div>
+  <div class="wo-ex"><p><b>Tu récord</b></p><p>${!b?'Aún no lo has registrado.':b.timed?`🏅 ${b.sec} s`:b.w?`🏅 ${fmt(b.w)} kg × ${b.atW}${b.rm?` · 1RM estimado ${fmt(b.rm)} kg`:''}`:`🏅 ${b.reps} reps`}</p>
+   ${past.map(s=>{const e=s.ex.find(v=>v.name===name);return `<p><small>${day(s.date)}</small><br>${e.sets.map(t=>setText(e,t)).join('  ·  ')}</p>`}).join('')}</div>
+  <div class="wo-ex"><div class="wo-add"><select id="exRoutine" aria-label="Rutina">${routines().map(r=>`<option value="${r.id}">${esc(r.name)}</option>`).join('')}</select><button id="exAdd">+ Añadir a la rutina</button></div></div>`;
+ if(data.active)$('exRoutine').value=data.active.routine;
+ $('exView').hidden=false;$('exView').scrollTop=0;
+}
+$('exClose').addEventListener('click',()=>{$('exView').hidden=true});
+$('exBody').addEventListener('click',event=>{
+ if(event.target.id!=='exAdd'||!shown)return;
+ const id=$('exRoutine').value,r=ownRoutines().find(v=>v.id===id);if(!r)return;
+ if(r.ex.some(e=>e.name===shown.name)){toast('Ya está en esa rutina');return}
+ const item=ex(shown.name,[...shown.p,...shown.s],three(0,shown.timed?30:10),shown.timed);
+ r.ex.push(item);
+ if(data.active&&data.active.routine===id){data.active.ex.push({name:item.name,m:item.m,timed:item.timed,sets:blankSets(item)});drawWorkout()}
+ save();render();toast('Añadido a '+r.name+' 💪');
+});
+$('libList').addEventListener('click',event=>{const b=event.target.closest('[data-ex]');if(b)openExercise(b.dataset.ex)});
+$('libSearch').addEventListener('input',drawLibrary);
+$('libMuscle').addEventListener('change',drawLibrary);
+$('libMuscle').innerHTML='<option value="">Todos los músculos</option>'+Object.entries(MUSCLES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
 
 function draw(){
  $('routineList').innerHTML=routines().map(r=>{
@@ -218,7 +274,7 @@ function draw(){
   ${s.ex.map(e=>`<p><b>${esc(e.name)}</b><br>${e.sets.map(t=>(t.warm?'C: ':'')+setText(e,t)).join('  ·  ')}</p>`).join('')}<button data-del="${i}">Borrar este entreno</button></details>`).join(''):'<p class="empty">Cuando termines tu primer entreno aparecerá aquí.</p>';
  const records=[...bests(list)];
  $('records').innerHTML=records.length?records.map(([name,b])=>`<div class="record"><b>${esc(name)}</b><span>${b.timed?`🏅 ${b.sec} s`:b.w?`🏅 ${fmt(b.w)} kg × ${b.atW}${b.rm?`<small>1RM estimado: ${fmt(b.rm)} kg</small>`:''}`:`🏅 ${b.reps} reps`}</span></div>`).join(''):'<p class="empty">Tus récords salen al registrar entrenos.</p>';
- muscleMap();drawRuns();
+ muscleMap();drawRuns();drawLibrary();
 }
 $('routineList').addEventListener('click',event=>{const b=event.target.closest('[data-start]');if(b)start(b.dataset.start)});
 $('history').addEventListener('click',event=>{

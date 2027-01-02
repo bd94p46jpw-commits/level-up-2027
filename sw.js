@@ -1,6 +1,6 @@
 // Con conexión carga la última versión publicada; sin conexión, la guardada.
-const CACHE='level-up-2027-v6';
-const FILES=['./','./index.html','./gym.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./montana.webp','./personaje-0.webp','./personaje-1.webp','./personaje-2.webp','./personaje-3.webp','./personaje-4.webp','./personaje-5.webp','./personaje-6.webp'];
+const CACHE='level-up-2027-v7';
+const FILES=['./','./index.html','./gym.js','./exercises.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./montana.webp','./personaje-0.webp','./personaje-1.webp','./personaje-2.webp','./personaje-3.webp','./personaje-4.webp','./personaje-5.webp','./personaje-6.webp'];
 self.addEventListener('install',event=>{self.skipWaiting();event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))))});
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('level-up-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',event=>{
