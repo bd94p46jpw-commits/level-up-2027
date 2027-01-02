@@ -239,6 +239,9 @@ main{padding:0 0 calc(96px + env(safe-area-inset-bottom))}
 .exbig{display:block;width:100%;max-width:360px;margin:0 auto 10px;border-radius:22px;background:#fff;border:2px solid #e3d3b8}
 .exwork{display:block;width:150px;height:150px;margin:6px auto;border-radius:16px;background:#fff;cursor:pointer}
 .exthumb{float:right;width:58px;height:58px;border-radius:12px;background:#fff;margin-left:8px}.lib{overflow:hidden;min-height:58px}
+.routine{flex-wrap:wrap}.routine button.edit{background:#f1eadd;border-bottom-color:#d8d0c2;padding:10px}
+.routine button.drop{flex-basis:100%;background:none;border:0;text-decoration:underline;color:#c62b4a;padding:2px}
+.wo-row.ed{grid-template-columns:44px 1fr 1fr}.tools{display:flex;gap:2px;white-space:nowrap}.tools button{min-width:30px}.tools button:disabled{opacity:.25}
 </style>
 </head>
 <body>
@@ -369,8 +372,16 @@ main{padding:0 0 calc(96px + env(safe-area-inset-bottom))}
  <header class="wo-top"><div><b id="exName"></b></div><button id="exClose">Cerrar ✕</button></header>
  <div class="wo-body" id="exBody"></div>
 </div>
+<div class="workout" id="editView" hidden>
+ <header class="wo-top"><div><span>EDITAR RUTINA</span><b id="edName"></b></div><button data-ed="cancel">Cancelar</button></header>
+ <div class="wo-body">
+  <div id="edList"></div>
+  <section class="wo-ex"><div class="wo-add"><input id="edNew" placeholder="Buscar o crear ejercicio" maxlength="60" list="libNames"><select id="edMuscle" aria-label="Músculo"></select><button data-ed="addex">+ Añadir ejercicio</button></div></section>
+ </div>
+ <div class="wo-bottom"><button class="wo-finish" data-ed="save">GUARDAR CAMBIOS ✓</button></div>
+</div>
 <div class="workout" id="workoutView" hidden>
- <header class="wo-top"><div><b id="woName"></b><span id="woTime"></span></div><button data-act="min">Minimizar</button></header>
+ <header class="wo-top"><div><b id="woName"></b><span id="woTime"></span></div><button id="woDiscardTop">Descartar</button><button data-act="min">Minimizar</button></header>
  <div class="wo-body">
   <div id="woList"></div>
   <section class="wo-ex"><div class="wo-add"><input id="newName" placeholder="Buscar o crear ejercicio" maxlength="60" list="libNames"><datalist id="libNames"></datalist><select id="newMuscle" aria-label="Músculo"></select><button data-act="addex">+ Añadir ejercicio</button></div></section>

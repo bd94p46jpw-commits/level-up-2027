@@ -86,12 +86,15 @@ function newRecords(session,prior=sessions()){
 }
 
 // --- pantalla de entrenamiento ---
+const startSets=e=>{const last=lastDate(e.name);return e.edited&&(!last||e.edited>last)?e.sets.map(s=>({w:s.w,r:s.r,warm:!!s.warm,done:false})):blankSets(e)};
+const lastDate=name=>{for(let i=sessions().length-1;i>=0;i--){if(sessions()[i].ex.some(x=>x.name===name))return sessions()[i].date}return ''};
 const lastOf=name=>{for(let i=sessions().length-1;i>=0;i--){const e=sessions()[i].ex.find(x=>x.name===name);if(e)return e}return null};
-const blankSets=e=>{const last=lastOf(e.name);return (last?last.sets:e.sets).map(s=>({w:s.w,r:s.r,warm:!!s.warm,done:false}))};
+// el número de series lo marca la rutina; kilos y reps, lo último que hiciste
+const blankSets=e=>{const last=lastOf(e.name),prev=last?last.sets:[];return Array.from({length:Math.max(e.sets.length,prev.length)},(_,k)=>{const s=prev[k]||e.sets[k];return {w:s.w,r:s.r,warm:!!s.warm,done:false}})};
 function start(id){
  if(data.active){openWorkout();if(data.active.routine!==id)toast('Termina o descarta el entreno abierto');return}
  const r=routines().find(x=>x.id===id);if(!r)return;
- data.active={routine:r.id,name:r.name,start:Date.now(),ex:r.ex.map(e=>({name:e.name,m:e.m,timed:e.timed,sets:blankSets(e)}))};
+ data.active={routine:r.id,name:r.name,start:Date.now(),ex:r.ex.map(e=>({name:e.name,m:e.m,timed:e.timed,sets:startSets(e)}))};
  save();openWorkout();
 }
 function openWorkout(){drawWorkout();$('workoutView').hidden=false;document.body.style.overflow='hidden';tick()}
@@ -163,7 +166,7 @@ $('workoutView').addEventListener('click',event=>{
  if(act==='more'){if(rest)rest+=30000;else if(hold)hold.end+=10000;tick();return}
  if(act==='min'){closeWorkout();return}
  if(act==='finish'){finish();return}
- if(act==='discard'){if(confirm('¿Descartar este entreno? No se guardará nada.')){data.active=null;rest=hold=null;save();closeWorkout()}return}
+ if(act==='discard'){discard();return}
  if(act==='addset'){const s=e.sets[e.sets.length-1]||{w:0,r:10};e.sets.push({w:s.w,r:s.r,warm:false,done:false})}
  if(act==='delset'){if(e.sets.length>1)e.sets.pop()}
  if(act==='delex'){
@@ -182,6 +185,7 @@ $('workoutView').addEventListener('click',event=>{
  save();drawWorkout();
 });
 $('libNames').innerHTML=LIB.map(x=>`<option value="${esc(x.name)}">`).join('');
+$('edMuscle').innerHTML=Object.entries(MUSCLES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
 $('newMuscle').innerHTML=Object.entries(MUSCLES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
 
 // datos para los logros
@@ -269,7 +273,7 @@ $('libMuscle').innerHTML='<option value="">Todos los músculos</option>'+Object.
 function draw(){
  $('routineList').innerHTML=routines().map(r=>{
   const open=data.active&&data.active.routine===r.id;
-  return `<div class="routine"><span>${r.icon}</span><div><b>${esc(r.name)}</b><small>${r.ex.length} ejercicios · ${r.ex.reduce((n,e)=>n+e.sets.length,0)} series${r.slots.length?'':' · extra'}</small></div><button data-start="${r.id}">${open?'SEGUIR':'INICIAR'} ▶</button></div>`;
+  return `<div class="routine"><span>${r.icon}</span><div><b>${esc(r.name)}</b><small>${r.ex.length} ejercicios · ${r.ex.reduce((n,e)=>n+e.sets.length,0)} series${r.slots.length?'':' · extra'}</small></div><button class="edit" data-edit="${r.id}" aria-label="Editar ${esc(r.name)}">✏️</button><button data-start="${r.id}">${open?'SEGUIR':'INICIAR'} ▶</button>${open?'<button class="drop" data-drop>Descartar entreno sin guardar</button>':''}</div>`;
  }).join('');
  const list=sessions();
  $('history').innerHTML=list.length?list.map((s,i)=>({s,i})).reverse().slice(0,30).map(({s,i})=>`<details class="past"><summary><b>${esc(s.name)}</b><small>${day(s.date)} · ${Math.max(1,Math.round(s.dur/60))} min · ${s.ex.reduce((n,e)=>n+e.sets.length,0)} series</small></summary>
@@ -278,7 +282,69 @@ function draw(){
  $('records').innerHTML=records.length?records.map(([name,b])=>`<div class="record"><b>${esc(name)}</b><span>${b.timed?`🏅 ${b.sec} s`:b.w?`🏅 ${fmt(b.w)} kg × ${b.atW}${b.rm?`<small>1RM estimado: ${fmt(b.rm)} kg</small>`:''}`:`🏅 ${b.reps} reps`}</span></div>`).join(''):'<p class="empty">Tus récords salen al registrar entrenos.</p>';
  muscleMap();drawRuns();drawLibrary();
 }
-$('routineList').addEventListener('click',event=>{const b=event.target.closest('[data-start]');if(b)start(b.dataset.start)});
+$('routineList').addEventListener('click',event=>{
+ const b=event.target.closest('button');if(!b)return;
+ if(b.dataset.start)start(b.dataset.start);
+ else if(b.dataset.edit)openEditor(b.dataset.edit);
+ else if('drop' in b.dataset)discard();
+});
+function discard(){
+ if(!confirm('¿Descartar este entreno? No se guardará nada.'))return;
+ data.active=null;rest=hold=null;save();closeWorkout();toast('Entreno descartado');
+}
+$('woDiscardTop').addEventListener('click',discard);
+
+// --- editar rutina sin iniciarla (se trabaja sobre una copia hasta guardar) ---
+let draft=null,dirty=false;
+function openEditor(id){
+ const r=routines().find(x=>x.id===id);if(!r)return;
+ draft=JSON.parse(JSON.stringify(r));
+ draft.ex.forEach(e=>{e.sets=startSets(e).map(({w,r,warm})=>({w,r,warm}))});
+ dirty=false;drawEditor();$('editView').hidden=false;$('editView').scrollTop=0;document.body.style.overflow='hidden';
+}
+function closeEditor(){draft=null;$('editView').hidden=true;document.body.style.overflow='';render()}
+function drawEditor(){
+ $('edName').textContent=draft.name;
+ $('edList').innerHTML=draft.ex.map((e,i)=>{let n=0;return `<section class="wo-ex"><div class="wo-title"><b>${esc(e.name)}</b><span class="tools">
+   <button data-ed="up" data-i="${i}" aria-label="Subir"${i?'':' disabled'}>↑</button><button data-ed="down" data-i="${i}" aria-label="Bajar"${i<draft.ex.length-1?'':' disabled'}>↓</button><button data-ed="del" data-i="${i}" aria-label="Quitar ejercicio">✕</button></span></div>
+  ${pic(e.name,'exwork')}
+  <div class="wo-row ed wo-head"><span>Serie</span><span>${e.timed?'':'KG'}</span><span>${e.timed?'SEG':'REPS'}</span></div>
+  ${e.sets.map((s,j)=>`<div class="wo-row ed">
+   <span><button data-ed="warm" data-i="${i}" data-j="${j}" aria-label="Marcar como calentamiento">${s.warm?'C':++n}</button></span>
+   <span>${e.timed?'':`<input inputmode="decimal" aria-label="Kilos" data-f="w" data-i="${i}" data-j="${j}" value="${s.w?fmt(s.w):0}">`}</span>
+   <span><input inputmode="numeric" aria-label="${e.timed?'Segundos':'Repeticiones'}" data-f="r" data-i="${i}" data-j="${j}" value="${Number(s.r)||0}"></span></div>`).join('')}
+  <div class="wo-actions"><button data-ed="addset" data-i="${i}">+ Serie</button><button data-ed="delset" data-i="${i}">− Serie</button></div></section>`}).join('')||'<p class="empty">Esta rutina no tiene ejercicios.</p>';
+}
+$('editView').addEventListener('input',event=>{
+ const el=event.target;if(!draft||!el.dataset.f)return;
+ draft.ex[el.dataset.i].sets[el.dataset.j][el.dataset.f]=el.dataset.f==='r'?Math.round(num(el.value)):num(el.value);
+ draft.ex[el.dataset.i].changed=dirty=true;
+});
+$('editView').addEventListener('focusin',event=>{if(event.target.tagName==='INPUT'&&event.target.dataset.f)event.target.select()});
+$('editView').addEventListener('click',event=>{
+ const b=event.target.closest('button[data-ed]');if(!b||!draft)return;
+ const act=b.dataset.ed,i=Number(b.dataset.i),j=Number(b.dataset.j),e=draft.ex[i];
+ if(act==='cancel'){if(!dirty||confirm('¿Salir sin guardar los cambios?'))closeEditor();return}
+ if(act==='save'){
+  const now=new Date().toISOString();
+  draft.ex.forEach(x=>{if(x.changed){x.edited=now;delete x.changed}});
+  const list=ownRoutines();list[list.findIndex(r=>r.id===draft.id)]=draft;
+  save();closeEditor();toast('Rutina guardada ✓');return;
+ }
+ if(act==='up'||act==='down'){const k=act==='up'?i-1:i+1;[draft.ex[i],draft.ex[k]]=[draft.ex[k],draft.ex[i]]}
+ if(act==='del'){if(!confirm(`¿Quitar "${e.name}" de la rutina?`))return;draft.ex.splice(i,1)}
+ if(act==='warm'){e.sets[j].warm=!e.sets[j].warm;e.changed=true}
+ if(act==='addset'){const s=e.sets[e.sets.length-1]||{w:0,r:10};e.sets.push({w:s.w,r:s.r,warm:false});e.changed=true}
+ if(act==='delset'&&e.sets.length>1){e.sets.pop();e.changed=true}
+ if(act==='addex'){
+  const name=$('edNew').value.trim().slice(0,60);if(!name){toast('Escribe el nombre del ejercicio');return}
+  if(draft.ex.some(x=>plain(x.name)===plain(name))){toast('Ya está en la rutina');return}
+  const known=allExercises().find(x=>plain(x.name)===plain(name));
+  draft.ex.push(known?ex(known.name,[...known.p,...known.s],three(0,known.timed?30:10),known.timed):ex(name,[$('edMuscle').value],three(0,10)));
+  $('edNew').value='';
+ }
+ dirty=true;drawEditor();
+});
 $('history').addEventListener('click',event=>{
  const b=event.target.closest('[data-del]');if(!b||!confirm('¿Borrar este entreno del historial?'))return;
  sessions().splice(Number(b.dataset.del),1);save();render();
