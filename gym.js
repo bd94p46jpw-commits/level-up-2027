@@ -284,22 +284,80 @@ function drawLibrary(){
   .sort((a,b)=>(m?b.p.includes(m)-a.p.includes(m):0)||a.name.localeCompare(b.name,'es'));
  $('libList').innerHTML=list.length?list.map(x=>`<button class="lib" data-ex="${esc(x.name)}">${pic(x.name,'exthumb')}<b>${esc(x.name)}</b><small><span>${names(x.p)}</span>${x.s.length?' · '+names(x.s):''}</small></button>`).join(''):'<p class="empty">No hay ningún ejercicio con esa búsqueda.</p>';
 }
-let shown=null;
-function openExercise(name){
- const x=allExercises().find(e=>e.name===name);if(!x)return;shown=x;
- const b=bests(sessions()).get(name),past=sessions().filter(s=>s.ex.some(e=>e.name===name)).slice(-6).reverse();
- $('exName').textContent=x.name;
- $('exBody').innerHTML=`${pic(x.name,'exbig')}<div class="bodycard">${bodySvg(m=>x.p.includes(m)?'#f0438c':x.s.includes(m)?'#ff9ec6':'',esc('Músculos de '+x.name))}
+let shown=null,exTab='about',exMetric=0;
+const TIERS=[['Bronce','🥉',0,'#f1c9a0'],['Plata','🥈',5,'#dfe3ea'],['Oro','🥇',12,'#ffe27a'],['Platino','💠',20,'#c4f0e6'],['Diamante','💎',35,'#bfe3ff'],['Leyenda','👑',50,'#e9c8ff']];
+const sum=list=>list.reduce((t,v)=>t+v,0);
+const when=iso=>new Date(iso).toLocaleDateString('es-ES',{day:'numeric',month:'short',year:'numeric'});
+// una entrada por entreno guardado con este ejercicio, sin series de calentamiento en las cuentas
+function exHistory(name){
+ return sessions().flatMap(s=>s.ex.filter(e=>e.name===name).map(e=>{
+  const sets=e.sets.filter(t=>!t.warm&&t.r),max=f=>Math.max(0,...sets.map(f));
+  return {date:s.date,e,timed:e.timed,rm:max(t=>oneRM(t.w,t.r)),w:max(t=>t.w),reps:max(t=>t.r),
+   total:sum(sets.map(t=>t.r)),setVol:max(t=>t.w*t.r),vol:sum(sets.map(t=>t.w*t.r))};
+ }));
+}
+function metrics(h){
+ if(h.some(x=>x.timed))return [['Aguante','s','reps'],['Tiempo total','s','total']];
+ if(!h.some(x=>x.w))return [['Reps por serie','reps','reps'],['Reps por entreno','reps','total']];
+ return [h.some(x=>x.rm)?['1RM','kg','rm']:['Peso máximo','kg','w'],['Volumen','kg','vol'],['Mejores reps','reps','reps']];
+}
+function chart(points,unit){
+ const v=points.map(p=>p.v),lo=Math.min(...v),hi=Math.max(...v),pad=(hi-lo)*.2||hi*.1||1,min=lo-pad,max=hi+pad;
+ const x=i=>points.length>1?46+i*(284/(points.length-1)):188,y=n=>14+(max-n)/(max-min)*130;
+ const line=points.map((p,i)=>`${x(i)},${y(p.v)}`).join(' ');
+ const grid=[max,(max+min)/2,min].map(n=>`<line x1="40" x2="336" y1="${y(n)}" y2="${y(n)}" stroke="#e3d3b8" stroke-dasharray="4 4"/><text x="36" y="${y(n)+3}" text-anchor="end">${fmt(n)}</text>`).join('');
+ return `<svg class="chart" viewBox="0 0 345 168" role="img" aria-label="Evolución en ${unit}">${grid}${points.length>1?`<polygon points="46,144 ${line} 330,144" fill="#ff9cc2" opacity=".3"/><polyline points="${line}" fill="none" stroke="#f0438c" stroke-width="3"/>`:''}${points.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p.v)}" r="4" fill="#f0438c"/>`).join('')}
+  <text x="46" y="163">${day(points[0].date)}</text>${points.length>1?`<text x="330" y="163" text-anchor="end">${day(points[points.length-1].date)}</text>`:''}</svg>`;
+}
+const noData='<div class="wo-ex"><p class="empty">Aún no hay entrenos guardados con este ejercicio. Márcalo con ✓ y dale a «Terminar entreno».</p></div>';
+const exTabs={
+ about:x=>`${pic(x.name,'exbig')}<div class="bodycard">${bodySvg(m=>x.p.includes(m)?'#f0438c':x.s.includes(m)?'#ff9ec6':'',esc('Músculos de '+x.name))}
    <p class="mkey"><i class="pri"></i>Principal<i class="sec"></i>Secundario</p></div>
   <div class="wo-ex"><p><b>Músculo principal:</b> ${names(x.p)}</p><p><b>Secundarios:</b> ${names(x.s)||'Ninguno destacado'}</p><p><b>Material:</b> ${esc(x.equip)}</p>${x.tip?`<p>💡 ${esc(x.tip)}</p>`:''}</div>
-  <div class="wo-ex"><p><b>Tu récord</b></p><p>${!b?'Aún no lo has registrado.':b.timed?`🏅 ${b.sec} s`:b.w?`🏅 ${fmt(b.w)} kg × ${b.atW}${b.rm?` · 1RM estimado ${fmt(b.rm)} kg`:''}`:`🏅 ${b.reps} reps`}</p>
-   ${past.map(s=>{const e=s.ex.find(v=>v.name===name);return `<p><small>${day(s.date)}</small><br>${e.sets.map(t=>setText(e,t)).join('  ·  ')}</p>`}).join('')}</div>
-  <div class="wo-ex"><div class="wo-add"><select id="exRoutine" aria-label="Rutina">${routines().map(r=>`<option value="${r.id}">${esc(r.name)}</option>`).join('')}</select><button id="exAdd">+ Añadir a la rutina</button></div></div>`;
- if(data.active)$('exRoutine').value=data.active.routine;
+  <div class="wo-ex"><div class="wo-add"><select id="exRoutine" aria-label="Rutina">${routines().map(r=>`<option value="${r.id}">${esc(r.name)}</option>`).join('')}</select><button id="exAdd">+ Añadir a la rutina</button></div></div>`,
+ // rango propio: cuánto has mejorado desde tu primera marca
+ rank:(x,h)=>{
+  if(!h.length)return noData;
+  const [,unit,key]=metrics(h)[0],done=h.filter(s=>s[key]>0);if(!done.length)return noData;
+  const first=done[0][key],best=done.reduce((a,s)=>s[key]>a[key]?s:a),gain=(best[key]/first-1)*100;
+  let i=0;while(TIERS[i+1]&&gain>=TIERS[i+1][2]-.01)i++;
+  const [tier,icon,from,color]=TIERS[i],next=TIERS[i+1];
+  return `<div class="rank" style="background:${color}"><span>${icon}</span><b>${tier.toUpperCase()}</b><small>${esc(x.name)}</small><strong>${fmt(best[key])} ${unit}</strong><small>Tu mejor marca · ${when(best.date)}</small></div>
+   <div class="wo-ex"><p><b>${next?`Siguiente: ${next[1]} ${next[0]}`:'¡Rango máximo!'}</b></p>${next?`<div class="track"><div class="fill" style="width:${Math.round(Math.max(0,Math.min(1,(gain-from)/(next[2]-from)))*100)}%"></div></div><p class="empty">Llega a ${fmt(Math.ceil(first*(1+next[2]/100)*10)/10)} ${unit} para conseguirlo.</p>`:''}
+   <p class="empty">Empezaste en ${fmt(first)} ${unit} y llevas un +${Math.round(gain)} %.</p></div>
+   <div class="wo-ex">${TIERS.map(([n,ic,p],k)=>`<p class="tier${k>i?' off':''}"><span>${ic} ${n}</span><small>${p?`+${p} %`:'Primera marca'}</small></p>`).join('')}</div>`;
+ },
+ stats:(x,h)=>{
+  if(!h.length)return noData;
+  const list=metrics(h),[label,unit,key]=list[exMetric]||list[0],points=h.slice(-30).map(s=>({date:s.date,v:s[key]}));
+  const last=points[points.length-1].v,diff=last-points[0].v,top=k=>Math.max(...h.map(s=>s[k]));
+  const rows=h.some(s=>s.timed)?[['Mejor serie',`${top('reps')} s`],['Más tiempo en un entreno',`${top('total')} s`]]
+   :[...(top('w')?[['Peso máximo',`${fmt(top('w'))} kg`]]:[]),...(top('rm')?[['1RM estimado',`${fmt(top('rm'))} kg`]]:[]),['Máx. reps por serie',`${top('reps')} reps`],['Máx. reps por entreno',`${top('total')} reps`],
+     ...(top('w')?[['Volumen máx. de serie',`${fmt(top('setVol'))} kg`],['Volumen máx. por entreno',`${fmt(top('vol'))} kg`]]:[])];
+  return `<div class="wo-ex"><p><b>${label} (${unit})</b></p><p class="big">${fmt(last)} ${unit}</p>${points.length>1?`<p class="${diff<0?'down':'up'}">${diff<0?'▼':'▲'} ${fmt(Math.abs(diff))} ${unit} desde ${day(points[0].date)}</p>`:''}${chart(points,unit)}
+    <div class="segments">${list.map((m,k)=>`<button data-metric="${k}" class="${m[2]===key?'on':''}">${m[0]}</button>`).join('')}</div></div>
+   <div class="wo-ex"><p><b>Récords personales</b></p>${rows.map(r=>`<p class="tier"><span>${r[0]}</span><b>${r[1]}</b></p>`).join('')}</div>`;
+ },
+ history:(x,h)=>h.length?[...h].reverse().map(s=>{
+   let n=0;
+   return `<div class="wo-ex"><p class="tier"><span><b>${when(s.date)}</b></span><small>${s.rm?'1RM':''}</small></p>${s.e.sets.map(t=>`<p class="tier"><span>${t.warm?'Calentamiento':'Serie '+(++n)}: ${setText(s.e,t)}</span><small>${!t.warm&&s.rm&&oneRM(t.w,t.r)?fmt(oneRM(t.w,t.r)):''}</small></p>`).join('')}</div>`;
+  }).join(''):noData
+};
+function drawExercise(){
+ const x=shown;
+ $('exBody').innerHTML=`<div class="segments">${[['about','Acerca de'],['rank','Rango'],['stats','Estadísticas'],['history','Historial']].map(([id,n])=>`<button data-tabx="${id}" class="${id===exTab?'on':''}">${n}</button>`).join('')}</div>${exTabs[exTab](x,exHistory(x.name))}`;
+ if(exTab==='about'&&data.active)$('exRoutine').value=data.active.routine;
+}
+function openExercise(name){
+ const x=allExercises().find(e=>e.name===name);if(!x)return;shown=x;exTab='about';exMetric=0;
+ $('exName').textContent=x.name;
+ drawExercise();
  $('exView').hidden=false;$('exView').scrollTop=0;
 }
 $('exClose').addEventListener('click',()=>{$('exView').hidden=true});
 $('exBody').addEventListener('click',event=>{
+ const t=event.target.closest('[data-tabx],[data-metric]');
+ if(t){if(t.dataset.tabx)exTab=t.dataset.tabx;else exMetric=+t.dataset.metric;drawExercise();return}
  if(event.target.id!=='exAdd'||!shown)return;
  const id=$('exRoutine').value,r=ownRoutines().find(v=>v.id===id);if(!r)return;
  if(r.ex.some(e=>e.name===shown.name)){toast('Ya está en esa rutina');return}
