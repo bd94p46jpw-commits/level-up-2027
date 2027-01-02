@@ -184,6 +184,11 @@ function finish(){
   if($('party').hidden){queue=records;nextParty()}else queue.push(...records);
  }
 }
+// si cambia kg o reps de una serie ya marcada, también se comprueba el récord
+$('workoutView').addEventListener('change',event=>{
+ const el=event.target,a=data.active;if(!a||!el.dataset.f)return;
+ const e=a.ex[el.dataset.i],s=e?.sets[el.dataset.j];if(s?.done)celebrateSet(e,s);
+});
 $('workoutView').addEventListener('input',event=>{
  const el=event.target,a=data.active;if(!a||!el.dataset.f)return;
  const s=a.ex[el.dataset.i].sets[el.dataset.j];
