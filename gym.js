@@ -9,6 +9,7 @@ const REST=90;
 const LIB=window.EXERCISES;
 // músculos de un ejercicio: los de la biblioteca o, si es propio, el primero como principal
 const info=e=>LIB.find(x=>x.name===e.name)||{name:e.name,p:e.m.slice(0,1),s:e.m.slice(1),equip:'Personalizado',tip:'',timed:e.timed};
+const pic=(name,cls)=>window.EXERCISE_IMAGES[name]?`<img class="${cls}" src="${window.EXERCISE_IMAGES[name]}" alt="">`:'';
 const names=list=>list.map(m=>MUSCLES[m]||'').filter(Boolean).join(', ');
 
 // series: [kg, reps o segundos, calentamiento]
@@ -101,6 +102,7 @@ function drawWorkout(){
  $('woList').innerHTML=a.ex.map((e,i)=>{
   const last=lastOf(e.name);let n=0;
   return `<section class="wo-ex"><div class="wo-title"><b data-info="${esc(e.name)}">${esc(e.name)} ⓘ</b><button data-act="delex" data-i="${i}" aria-label="Quitar ejercicio">✕</button></div>
+  ${pic(e.name,'exwork')}
   <small>${names(info(e).p)}${info(e).s.length?' · también '+names(info(e).s).toLowerCase():''}</small>
   <div class="wo-row wo-head"><span>Serie</span><span>Previo</span><span>${e.timed?'':'KG'}</span><span>${e.timed?'SEG':'REPS'}</span><span></span></div>
   ${e.sets.map((s,j)=>`<div class="wo-row${s.done?' done':''}">
@@ -233,14 +235,14 @@ function drawLibrary(){
  const q=plain($('libSearch').value.trim()),m=$('libMuscle').value;
  const list=allExercises().filter(x=>(!q||plain(x.name).includes(q))&&(!m||x.p.includes(m)||x.s.includes(m)))
   .sort((a,b)=>(m?b.p.includes(m)-a.p.includes(m):0)||a.name.localeCompare(b.name,'es'));
- $('libList').innerHTML=list.length?list.map(x=>`<button class="lib" data-ex="${esc(x.name)}"><b>${esc(x.name)}</b><small><span>${names(x.p)}</span>${x.s.length?' · '+names(x.s):''}</small></button>`).join(''):'<p class="empty">No hay ningún ejercicio con esa búsqueda.</p>';
+ $('libList').innerHTML=list.length?list.map(x=>`<button class="lib" data-ex="${esc(x.name)}">${pic(x.name,'exthumb')}<b>${esc(x.name)}</b><small><span>${names(x.p)}</span>${x.s.length?' · '+names(x.s):''}</small></button>`).join(''):'<p class="empty">No hay ningún ejercicio con esa búsqueda.</p>';
 }
 let shown=null;
 function openExercise(name){
  const x=allExercises().find(e=>e.name===name);if(!x)return;shown=x;
  const b=bests(sessions()).get(name),past=sessions().filter(s=>s.ex.some(e=>e.name===name)).slice(-6).reverse();
  $('exName').textContent=x.name;
- $('exBody').innerHTML=`<div class="bodycard">${bodySvg(m=>x.p.includes(m)?'#f0438c':x.s.includes(m)?'#ffb3d1':'#d9d2c6',esc('Músculos de '+x.name))}
+ $('exBody').innerHTML=`${pic(x.name,'exbig')}<div class="bodycard">${bodySvg(m=>x.p.includes(m)?'#f0438c':x.s.includes(m)?'#ffb3d1':'#d9d2c6',esc('Músculos de '+x.name))}
    <p class="mkey"><i class="pri"></i>Principal<i class="sec"></i>Secundario</p></div>
   <div class="wo-ex"><p><b>Músculo principal:</b> ${names(x.p)}</p><p><b>Secundarios:</b> ${names(x.s)||'Ninguno destacado'}</p><p><b>Material:</b> ${esc(x.equip)}</p>${x.tip?`<p>💡 ${esc(x.tip)}</p>`:''}</div>
   <div class="wo-ex"><p><b>Tu récord</b></p><p>${!b?'Aún no lo has registrado.':b.timed?`🏅 ${b.sec} s`:b.w?`🏅 ${fmt(b.w)} kg × ${b.atW}${b.rm?` · 1RM estimado ${fmt(b.rm)} kg`:''}`:`🏅 ${b.reps} reps`}</p>

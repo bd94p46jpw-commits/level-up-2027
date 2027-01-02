@@ -69,3 +69,6 @@ window.EXERCISES=[
 ['Plancha lateral','abdomen','gluteos hombros','Peso corporal','Cadera alta y codo bajo el hombro.',1],
 ['Plancha baja','abdomen','hombros gluteos','Peso corporal','No dejes caer la cadera.',1]
 ].map(([name,p,s,equip,tip,timed])=>({name,p:p.split(' '),s:s?s.split(' '):[],equip,tip,timed:!!timed}));
+
+// dibujos disponibles
+window.EXERCISE_IMAGES={'Press de hombros en Smith':'ex-press-smith.webp','Remo inclinado en Smith':'ex-remo-smith.webp','Elevaciones laterales':'ex-laterales.webp','Curl con mancuernas':'ex-curl.webp','Curl martillo':'ex-martillo.webp','Extensión de tríceps en polea':'ex-triceps.webp','Peso muerto rumano con mancuernas':'ex-rumano.webp','Hip thrust en máquina':'ex-hip-thrust.webp','Prensa a una pierna':'ex-prensa-una.webp','Curl femoral sentado':'ex-femoral.webp','Aducción de cadera':'ex-aduccion.webp','Abducción de cadera':'ex-abduccion.webp','Prensa horizontal':'ex-prensa-horizontal.webp','Extensión de cuádriceps':'ex-extension.webp','Patada de glúteo en máquina':'ex-patada.webp','Elevación de piernas tumbada':'ex-piernas.webp','Crunch bicicleta':'ex-bicicleta.webp','Plancha alta':'ex-plancha-alta.webp','Plancha lateral':'ex-plancha-lateral.webp'};
