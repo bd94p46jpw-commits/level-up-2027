@@ -44,6 +44,8 @@ const DEFAULTS=[
   ex('Plancha alta',['abdomen','hombros'],three(0,30),true),
   ex('Plancha lateral',['abdomen'],three(0,30),true)]}
 ];
+// casilla de la semana que marca cada rutina
+const SLOTS={isquios:['legA'],cuadriceps:['legB'],superior:['upperA'],abdominales:['upperB']};
 const routines=()=>Array.isArray(data.routines)?data.routines:DEFAULTS;
 const ownRoutines=()=>{if(!Array.isArray(data.routines))data.routines=JSON.parse(JSON.stringify(DEFAULTS));return data.routines};
 const sessions=()=>Array.isArray(data.sessions)?data.sessions:(data.sessions=[]);
@@ -143,7 +145,7 @@ function finish(){
  const records=newRecords(session),before=badgeState();
  sessions().push(session);records.push(...newBadges(before,badgeState()));data.active=null;rest=hold=null;save();closeWorkout();
  // marca la casilla de la semana que corresponda a esta rutina
- const slots=routines().find(r=>r.id===session.routine)?.slots||[],week=data.done[weekKey()]||{},slot=slots.find(s=>!week[s]);
+ const slots=SLOTS[session.routine]||[],week=data.done[weekKey()]||{},slot=slots.find(s=>!week[s]);
  showTab('home');
  if(slot)document.querySelector(`#checks [data-id="${slot}"]`).click();else toast('Entreno guardado 💪');
  if(records.length){
@@ -271,7 +273,7 @@ $('libMuscle').innerHTML='<option value="">Todos los músculos</option>'+Object.
 function draw(){
  $('routineList').innerHTML=routines().map(r=>{
   const open=data.active&&data.active.routine===r.id;
-  return `<div class="routine"><span>${r.icon}</span><div><b>${esc(r.name)}</b><small>${r.ex.length} ejercicios · ${r.ex.reduce((n,e)=>n+e.sets.length,0)} series${r.slots.length?'':' · extra'}</small></div><button class="edit" data-edit="${r.id}" aria-label="Editar ${esc(r.name)}">✏️</button><button data-start="${r.id}">${open?'SEGUIR':'INICIAR'} ▶</button>${open?'<button class="drop" data-drop>Descartar entreno sin guardar</button>':''}</div>`;
+  return `<div class="routine"><span>${r.icon}</span><div><b>${esc(r.name)}</b><small>${r.ex.length} ejercicios · ${r.ex.reduce((n,e)=>n+e.sets.length,0)} series</small></div><button class="edit" data-edit="${r.id}" aria-label="Editar ${esc(r.name)}">✏️</button><button data-start="${r.id}">${open?'SEGUIR':'INICIAR'} ▶</button>${open?'<button class="drop" data-drop>Descartar entreno sin guardar</button>':''}</div>`;
  }).join('');
  const list=sessions();
  $('history').innerHTML=list.length?list.map((s,i)=>({s,i})).reverse().slice(0,30).map(({s,i})=>`<details class="past"><summary><b>${esc(s.name)}</b><small>${day(s.date)} · ${Math.max(1,Math.round(s.dur/60))} min · ${s.ex.reduce((n,e)=>n+e.sets.length,0)} series</small></summary>

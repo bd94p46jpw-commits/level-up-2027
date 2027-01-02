@@ -243,6 +243,7 @@ main{padding:0 0 calc(96px + env(safe-area-inset-bottom))}
 .routine button.drop{flex-basis:100%;background:none;border:0;text-decoration:underline;color:#c62b4a;padding:2px}
 .wo-row.ed{grid-template-columns:44px 1fr 1fr}.tools{display:flex;gap:2px;white-space:nowrap}.tools button{min-width:30px}.tools button:disabled{opacity:.25}
 .bodycard{background:#fff}.mkey i.sec{background:#ff9ec6}
+#checks .check:not(.run) strong{font-size:min(10.5px,2.65vw);line-height:1.2}
 </style>
 </head>
 <body>
@@ -264,10 +265,10 @@ main{padding:0 0 calc(96px + env(safe-area-inset-bottom))}
    <span class="bubblepill homehead">TUS ENTRENAMIENTOS</span>
    <div id="slot-home"><div id="workout">
   <div class="checks" id="checks">
-   <button class="check" data-id="legA"><span class="emoji">🍑</span><strong>PIERNA A</strong><small>Glúteos + isquios</small><i class="go"></i></button>
-   <button class="check" data-id="upperA"><span class="emoji">💪</span><strong>UPPER A</strong><small>Tren superior</small><i class="go"></i></button>
-   <button class="check" data-id="legB"><span class="emoji">⚡</span><strong>PIERNA B</strong><small>Glúteos + cuádriceps</small><i class="go"></i></button>
-   <button class="check" data-id="upperB"><span class="emoji">🔥</span><strong>UPPER B</strong><small>Tren superior</small><i class="go"></i></button>
+   <button class="check" data-id="legA"><span class="emoji">🍑</span><strong>ISQUIOS</strong><small>+ glúteos</small><i class="go"></i></button>
+   <button class="check" data-id="legB"><span class="emoji">⚡</span><strong>CUÁDRICEPS</strong><small>+ glúteos</small><i class="go"></i></button>
+   <button class="check" data-id="upperA"><span class="emoji">💪</span><strong>TREN SUPERIOR</strong><small></small><i class="go"></i></button>
+   <button class="check" data-id="upperB"><span class="emoji">🔥</span><strong>ABDOMINALES</strong><small></small><i class="go"></i></button>
    <button class="check run" data-id="runA"><span class="emoji">👟</span><div><strong>RUNNING</strong><small>Una salida a la semana</small></div><i class="go"></i></button>
   </div>
   <div class="message" id="message" aria-live="polite"></div>
