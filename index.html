@@ -138,6 +138,96 @@ main{padding:0 0 calc(96px + env(safe-area-inset-bottom))}
 .nav button span{display:block;font-size:21px}.nav button.on{background:#e4ff6a}
 .toast{bottom:104px}
 @media(max-width:360px){.weekcard .week{font-size:24px}.streakcard{width:80px}.check strong{font-size:11px}}
+
+/* rutinas */
+.toast{z-index:9}
+.segments{display:flex;background:#fff9ee;border:2px solid #e3d3b8;border-radius:30px;padding:4px;margin:10px 0}
+.segments button{flex:1;border:0;background:none;color:var(--ink);font-family:inherit;font-size:12px;font-weight:900;border-radius:24px;padding:9px 0;cursor:pointer}
+.segments button.on{background:#e4ff6a}
+.seg{display:none}.seg.on{display:block}
+.routine{display:flex;align-items:center;gap:11px;background:var(--card);border:2px solid #e3d3b8;border-radius:20px;padding:13px;margin-bottom:9px}
+.routine>span{font-size:30px}.routine div{flex:1;min-width:0}.routine b{display:block;font-size:14px}.routine small{font-size:10px;color:var(--muted);font-weight:800}
+.routine button,.wo-finish{border:0;background:#7fcfff;color:var(--ink);border-bottom:4px solid #4aa8e0;border-radius:16px;padding:11px 13px;font-family:inherit;font-size:12px;font-weight:1000;cursor:pointer}
+.past{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:11px 13px;margin-bottom:8px;font-size:12px}
+.past summary{cursor:pointer}.past summary small{display:block;font-size:10px;color:var(--muted);font-weight:800;margin-top:2px}
+.past p{margin:9px 0 0;line-height:1.5}.past button{margin-top:10px;border:0;background:none;color:var(--muted);text-decoration:underline;font-family:inherit;font-size:10px;padding:0}
+.empty{font-size:12px;color:var(--muted);font-weight:800;margin:4px}
+.bodycard{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px}.bodycard svg{width:100%;display:block}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}.chips span{background:#ffe3ef;border-radius:20px;padding:5px 9px;font-size:10px;font-weight:900}
+.record{display:flex;justify-content:space-between;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:15px;padding:11px 13px;margin-bottom:7px;font-size:12px}
+.record span{text-align:right;font-weight:900;white-space:nowrap}.record small{display:block;font-size:10px;color:var(--muted)}
+.workout{position:fixed;inset:0;z-index:8;background:#fdf0dc;overflow-y:auto;overscroll-behavior:contain}
+.workout[hidden]{display:none}
+.wo-top{position:sticky;top:0;background:#5cc4f8;padding:calc(12px + env(safe-area-inset-top)) 14px 12px;display:flex;align-items:center;gap:10px;z-index:1}
+.wo-top div{flex:1;min-width:0}.wo-top b{display:block;font-size:16px}.wo-top span{font-size:12px;font-weight:900}
+.wo-top button{border:2px solid #e3d3b8;background:#fdf3e3;color:var(--ink);border-radius:20px;padding:8px 12px;font-family:inherit;font-size:11px;font-weight:900}
+.wo-body{max-width:520px;margin:auto;padding:12px 12px calc(150px + env(safe-area-inset-bottom))}
+.wo-ex{background:var(--card);border:2px solid #e3d3b8;border-radius:20px;padding:13px;margin-bottom:10px}
+.wo-title{display:flex;justify-content:space-between;gap:8px;font-size:14px}.wo-title button{border:0;background:none;color:var(--muted);font-size:14px}
+.wo-ex>small{font-size:10px;color:var(--muted);font-weight:800}
+.wo-row{display:grid;grid-template-columns:32px 1fr 64px 56px 40px;gap:6px;align-items:center;text-align:center;font-size:13px;font-weight:900;padding:3px 0;border-radius:11px}
+.wo-head{font-size:10px;color:var(--muted);margin-top:8px}.wo-row .prev{font-size:10px;color:var(--muted)}
+.wo-row input{width:100%;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);text-align:center;font-family:inherit;font-size:16px;font-weight:900;padding:6px 0}
+.wo-row button{width:36px;height:34px;border:0;border-radius:10px;background:#e8e2d8;color:var(--ink);font-weight:1000}
+.wo-row.done{background:#e4ff6a80}.wo-row.done .ok{background:#2f9e44;color:#fff}
+.wo-actions{display:flex;gap:8px;margin-top:8px}.wo-actions button,.wo-add button{flex:1;border:0;background:#f1eadd;color:var(--ink);border-radius:12px;padding:9px;font-family:inherit;font-size:11px;font-weight:900}
+.wo-add{display:flex;flex-wrap:wrap;gap:8px}.wo-add input,.wo-add select{flex:1 1 130px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font-family:inherit;font-size:16px;padding:8px}
+.wo-add button{flex-basis:100%}
+.wo-discard{display:block;margin:18px auto 0;border:0;background:none;color:var(--muted);text-decoration:underline;font-family:inherit;font-size:11px}
+.wo-bottom{position:fixed;left:0;right:0;bottom:0;padding:8px 12px calc(10px + env(safe-area-inset-bottom));background:#fdf0dcf2}
+.wo-rest{display:flex;align-items:center;gap:8px;background:var(--ink);color:#fff;border-radius:16px;padding:8px 10px 8px 14px;font-size:13px;font-weight:900;margin:0 auto 8px;max-width:496px}
+.wo-rest[hidden]{display:none}.wo-rest span{flex:1}.wo-rest button{border:0;border-radius:12px;background:#393630;color:#fff;padding:7px 10px;font-family:inherit;font-size:11px;font-weight:900}
+.wo-finish{display:block;width:100%;max-width:496px;margin:auto;font-size:14px}
+
+/* logros y perfil ilustrados */
+#tab-awards.tab,#tab-me.tab{padding:0}
+.scene{background:#5cc4f8 url(montana.webp) center top/cover;padding:calc(14px + env(safe-area-inset-top)) 12px 0}
+.lhead{height:calc(150px + env(safe-area-inset-top));display:flex;align-items:center;gap:10px;background-position:70% 20%}
+.lhead span{font-size:62px;filter:drop-shadow(0 4px 0 #0003)}
+.lhead h1{margin:0;font-size:40px;font-weight:1000;letter-spacing:-1.5px;transform:rotate(-4deg);text-shadow:0 0 6px #fff,0 0 6px #fff,0 0 6px #fff;border-bottom:7px solid #c8ee3f;border-radius:6px}
+.panel{background:#fdf3e3;border:2px solid #e3d3b8;border-radius:24px;padding:11px;margin:0 10px 12px;box-shadow:0 4px 0 #0001}
+.panelhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-weight:1000;font-size:14px}
+.tag{border:2px solid #0002;border-radius:30px;padding:8px 14px;font-size:14px;font-weight:1000}
+.tag.pink{background:#ffadd0}.tag.lime{background:#e4ff6a}
+#prizes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.streak{margin:10px 2px 0;font-size:10.5px}
+.badges{grid-template-columns:repeat(3,1fr);gap:7px}
+.badgebox{position:relative;border:2px solid #d8d0c2;background:#e9e4da;border-radius:17px;padding:12px 4px 9px;opacity:1;filter:grayscale(1);font-family:inherit;color:var(--ink)}
+.badgebox span{font-size:34px;line-height:1.15}.badgebox b{font-size:10px}.badgebox small{display:block;font-size:9px;font-weight:700;line-height:1.25;margin-top:3px}
+.badgebox:not(.unlocked) span,.badgebox:not(.unlocked) small{opacity:.6}
+.badgebox i{position:absolute;top:4px;right:4px;width:18px;height:18px;border-radius:50%;background:#77736d;color:#fff;font-style:normal;font-size:9px;line-height:18px}
+.badgebox i:before{content:"🔒"}.badgebox.unlocked i{background:#2f9e44;font-size:11px;font-weight:900}.badgebox.unlocked i:before{content:"✓"}
+.badgebox.unlocked{filter:none;border-color:#0002;background:var(--c);cursor:pointer}
+.banner{display:flex;align-items:flex-end;gap:10px;background:#ffc1da;border:2px solid #f08cb7;border-radius:24px;margin:0 10px;padding:8px 14px 0;overflow:hidden}
+.banner img{width:92px;height:118px;object-fit:cover;object-position:top}.banner p{margin:0;align-self:center;font-size:17px;font-weight:1000;line-height:1.25}.banner small{display:block;font-size:11px;font-weight:800;margin-top:5px}
+.mescene{padding-bottom:12px;background-position:28% bottom}
+.metop{display:flex;justify-content:space-between;align-items:stretch;gap:10px}
+.mecard{background:#fdf3e3;border:2px solid #e3d3b8;border-radius:20px;padding:10px 15px;font-weight:1000;box-shadow:0 4px 0 #0002}
+.mecard small{display:block;font-size:10px;text-transform:uppercase}.mecard strong{font-size:27px;line-height:1.1}
+.mecard.pink{background:#ffadd0;border-color:#f08cb7;text-align:center}
+.metitle{display:inline-block;margin:14px 0 6px;background:#e4ff6a;border:3px solid #b5d63a;border-radius:18px;padding:7px 18px;font-size:23px;font-weight:1000;transform:rotate(-3deg)}
+.megrid{display:grid;grid-template-columns:1fr 1.05fr;gap:8px;align-items:end}
+.stage{position:relative;text-align:center;padding-bottom:18px}
+.stage:before{content:"";position:absolute;left:4%;right:4%;bottom:6px;height:38px;border-radius:50%;background:#8f86a0;border:3px solid #ffe98a;box-shadow:0 8px 0 #675f78}
+.stage img{position:relative;width:100%;height:290px;object-fit:contain;object-position:bottom;display:block}
+.rankbox,.evo{background:#fdf3e3;border:2px solid #e3d3b8;border-radius:20px;padding:10px;margin-top:8px}
+.rankbox .rankname{font-size:21px;text-align:center}.rankbox .rankdesc{color:var(--ink);font-size:10px;margin:5px 0 8px;text-align:center;line-height:1.35}
+.rankbox .ranktag{display:none}.rankbox .track{background:#d8d0c2;height:11px}.rankbox .fill{background:#8fd63f}
+.rankbox .progress-foot{color:var(--ink);font-size:10px}
+.evo h3{margin:0 0 7px;font-size:12px}.evo div{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:900;border-radius:20px;padding:2px;margin-top:3px;background:#f1eadd}
+.evo div i{width:21px;height:21px;border-radius:50%;background:#6b6470;color:#fff;font-style:normal;font-size:9px;display:grid;place-items:center}
+.evo div.got i{background:#8fd63f;color:var(--ink)}.evo div.now{background:#e4ff6a}
+.collection{margin-top:10px}.collection .looks{margin:0}
+.collection .looks button{background:#f1eadd;border:2px solid #d8d0c2;color:var(--ink);overflow:hidden}
+.collection .looks button img{height:52px;object-fit:cover;object-position:top}
+.collection .looks button.sel{border:3px solid #8fd63f}
+.collection .lookname{color:var(--ink)}
+.collection .next{background:#e9e4da;color:var(--ink);margin-top:9px;font-size:11px}.collection .next b{color:var(--ink)}
+.runbox{display:flex;gap:8px;flex-wrap:wrap;background:var(--card);border:2px solid #e3d3b8;border-radius:20px;padding:13px}
+.runbox b{flex-basis:100%;font-size:14px}.runbox input{flex:1;min-width:0;border:2px solid var(--line);border-radius:14px;font-family:inherit;font-size:16px;padding:8px 10px;color:var(--ink);background:#fff}
+.runbox button{border:0;background:#7fcfff;border-bottom:4px solid #4aa8e0;border-radius:14px;color:var(--ink);font-family:inherit;font-weight:1000;font-size:12px;padding:9px 13px}
+.runbox small{flex-basis:100%;font-size:10px;font-weight:800;color:var(--muted)}
+.runbox .undo{background:none;border:0;padding:0;text-decoration:underline;font-size:10px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -173,6 +263,19 @@ main{padding:0 0 calc(96px + env(safe-area-inset-bottom))}
  </div>
  <div class="tab" id="tab-train">
   <h1 class="title">Entrenamientos</h1>
+  <div class="segments" id="segments"><button data-seg="routines" class="on">Rutinas</button><button data-seg="progress">Progreso</button><button data-seg="week">Semana</button></div>
+  <div class="seg on" id="seg-routines">
+   <div id="routineList"></div>
+   <div class="runbox"><b>👟 Running</b><input id="runKm" inputmode="decimal" placeholder="Kilómetros" aria-label="Kilómetros"><button id="runSave">GUARDAR</button><small id="runTotal"></small><button class="undo" id="runUndo">Borrar los últimos</button></div>
+   <div class="section"><h2>Historial</h2></div><div id="history"></div>
+  </div>
+  <div class="seg" id="seg-progress">
+   <div class="section"><h2>Músculos trabajados</h2><span>ÚLTIMOS 7 DÍAS</span></div>
+   <div class="bodycard"><div id="bodyMap"></div><div class="chips" id="muscleList"></div></div>
+   <div class="section"><h2>Tus récords</h2></div><div id="records"></div>
+   <p class="footer">El 1RM es una estimación a partir de tus series; no hace falta que lo pruebes.</p>
+  </div>
+  <div class="seg" id="seg-week">
   <p id="heroLine" style="font-size:13px;font-weight:700;margin:0"></p>
  <nav class="weeknav" aria-label="Cambiar de semana">
   <button id="prevWeek">‹ Anterior</button>
@@ -192,37 +295,46 @@ main{padding:0 0 calc(96px + env(safe-area-inset-bottom))}
  <div class="section"><h2>Tu año</h2><span id="yearCount">0 SEMANAS PERFECTAS</span></div>
  <div class="year" id="year"></div>
  <p class="legend">Cada cuadrado es una semana: cuanto más verde, más has cumplido. Rosa = perfecta. Toca uno para verlo.</p>
+  </div>
  </div>
  <div class="tab" id="tab-awards">
-  <h1 class="title">Logros</h1>
- <div class="section"><h2>Tus premios</h2><span id="prizeCount">0 / 4</span></div>
- <p class="streak" id="streak"></p>
- <div id="prizes"></div>
- <div class="section"><h2>Logros desbloqueados</h2><span id="badgeCount">0 / 6</span></div>
- <div class="badges" id="badges">
-  <div class="badgebox" data-badge="first"><span>🌱</span><b>FIRST STEP</b></div>
-  <div class="badgebox" data-badge="week"><span>🏁</span><b>WEEK DONE</b></div>
-  <div class="badgebox" data-badge="runner"><span>🏃‍♀️</span><b>RUNNER ERA</b></div>
-  <div class="badgebox" data-badge="12"><span>💪</span><b>BUILDER</b></div>
-  <div class="badgebox" data-badge="24"><span>✨</span><b>SHAPER</b></div>
-  <div class="badgebox" data-badge="40"><span>👑</span><b>ATHLETE</b></div>
- </div>
+  <header class="scene lhead"><span>🏆</span><h1>Logros</h1></header>
+  <section class="panel" style="margin-top:-14px;position:relative">
+   <div class="panelhead"><span class="tag pink">Tus premios</span><span><span id="prizeCount">0 / 4</span> 🎁</span></div>
+   <div id="prizes"></div>
+   <p class="streak" id="streak"></p>
+  </section>
+  <section class="panel">
+   <div class="panelhead"><span class="tag lime">⭐ Logros desbloqueados</span><span id="badgeCount">0 / 15</span></div>
+   <div class="badges" id="badges"></div>
+  </section>
+  <div class="banner"><img id="bannerImg" src="personaje-0.webp" alt=""><p>Sigue entrenando…<small>¡y desbloquea todos los logros!</small></p></div>
  </div>
  <div class="tab" id="tab-me">
-  <h1 class="title">Mi perfil</h1>
- <div class="stats" style="grid-template-columns:1fr">
-  <div class="stat"><small>Gym completados</small><strong id="totalGym">0</strong></div>
- </div>
- <div class="section"><h2>Tu siguiente rango</h2><span id="rankNumber">RANGO 1 / 6</span></div>
- <section class="progress-card">
-  <div class="hero-av" id="avatar"></div>
-  <div class="rankline"><div class="rankname" id="rankName">STARTER</div><div class="ranktag" id="rankTag">✦ BEGINNER</div></div>
-  <p class="rankdesc" id="rankDesc">Estás construyendo el hábito. Cada sesión cuenta.</p>
-  <div class="track"><div class="fill" id="rankFill"></div></div>
-  <div class="progress-foot"><span id="rankProgress">0 / 4 entrenos</span><span id="rankPercent">0%</span></div>
-  <div class="next" id="rankNext">Te quedan <b>4 entrenos</b> para subir de rango.</div>
-  <div class="looks" id="looks"></div><p class="lookname" id="lookName"></p>
- </section>
+  <div class="scene mescene">
+   <div class="metop">
+    <div class="mecard"><small>Gym completados</small><strong id="totalGym">0</strong> 🏋️‍♀️</div>
+    <div class="mecard pink"><small>🔥 Racha</small><strong id="meStreak">0</strong><small id="meGoal">/ 4 semanas</small></div>
+   </div>
+   <h1 class="metitle">Mi perfil</h1>
+   <div class="megrid">
+    <div class="stage" id="avatar"></div>
+    <div>
+     <section class="rankbox">
+      <div class="rankname" id="rankName">STARTER</div><div class="ranktag" id="rankTag"></div>
+      <p class="rankdesc" id="rankDesc"></p>
+      <div class="track"><div class="fill" id="rankFill"></div></div>
+      <div class="progress-foot"><span id="rankProgress"></span><span id="rankPercent"></span></div>
+     </section>
+     <section class="evo"><h3>📈 Tu evolución</h3><div id="evolution" style="display:block;background:none;padding:0"></div></section>
+    </div>
+   </div>
+   <section class="panel collection" style="margin:10px 0 0">
+    <div class="panelhead"><span>👕 Tu colección</span><span id="rankNumber">0 / 6</span></div>
+    <div class="looks" id="looks"></div><p class="lookname" id="lookName"></p>
+    <div class="next" id="rankNext"></div>
+   </section>
+  </div>
  <p class="footer">No necesitas hacerlo perfecto. Solo seguir apareciendo.<br>Tu progreso se guarda en este dispositivo.</p>
  <div class="backup">
   <button id="export">Guardar copia</button>
@@ -238,6 +350,18 @@ main{padding:0 0 calc(96px + env(safe-area-inset-bottom))}
  <button data-tab="me"><span>👤</span>Mi perfil</button>
 </nav>
 <div class="toast" id="toast"></div>
+<div class="workout" id="workoutView" hidden>
+ <header class="wo-top"><div><b id="woName"></b><span id="woTime"></span></div><button data-act="min">Minimizar</button></header>
+ <div class="wo-body">
+  <div id="woList"></div>
+  <section class="wo-ex"><div class="wo-add"><input id="newName" placeholder="Nuevo ejercicio" maxlength="60"><select id="newMuscle" aria-label="Músculo"></select><button data-act="addex">+ Añadir ejercicio</button></div></section>
+  <button class="wo-discard" data-act="discard">Descartar entreno</button>
+ </div>
+ <div class="wo-bottom">
+  <div class="wo-rest" id="woRest" hidden><span id="woRestText"></span><button data-act="more">+ tiempo</button><button data-act="skip">Saltar</button></div>
+  <button class="wo-finish" data-act="finish">TERMINAR ENTRENO ✓</button>
+ </div>
+</div>
 <div class="party" id="party" role="dialog" aria-modal="true" aria-labelledby="partyTitle" hidden>
  <div class="party-card">
   <div class="big" id="partyIcon"></div>
@@ -306,7 +430,7 @@ function render(){
  document.getElementById('challengeText').textContent=gym===4?(runs?'🌟 Anillo cerrado. ¡Semana perfecta!':'🏆 Gym completado. Te falta el running para cerrar el anillo.'):past?`Aquí hay ${gym} de 4 entrenos de gym. Si te faltó apuntar alguno, márcalo.`:`Te ${4-gym===1?'queda':'quedan'} ${4-gym} ${4-gym===1?'entreno':'entrenos'} de gym para completar tu reto semanal.`;
  const r=currentRank(),next=ranks[Math.min(r+1,ranks.length-1)],prev=ranks[r];
  const inRank=data.gymTotal-prev.at,needed=next.at-prev.at,remain=Math.max(0,next.at-data.gymTotal),pct=r===ranks.length-1?100:Math.min(100,inRank/needed*100);
- document.getElementById('rankNumber').textContent=`RANGO ${r+1} / ${ranks.length}`;
+ document.getElementById('rankNumber').dataset.r=`RANGO ${r+1} / ${ranks.length}`;
  document.getElementById('rankName').textContent=prev.name;
  document.getElementById('rankTag').textContent=prev.tag;
  document.getElementById('rankDesc').textContent=prev.desc;
@@ -324,9 +448,7 @@ function render(){
  if(past)msg=`📅 Semana ${wi}: lo que marques aquí también suma XP y rango.`;
  if(!past&&gym===4)msg=runs?'🌟 ¡SEMANA PERFECTA! 5 de 5.':'🏃‍♀️ Gym completado. ¡Te falta el running para la semana perfecta!';
  document.getElementById('message').textContent=msg;
- const badges={first:data.gymTotal>=1,week:Object.values(data.history).some(v=>countGym(v)>=4),runner:Object.values(data.history).filter(countRun).length>=4,12:data.gymTotal>=12,24:data.gymTotal>=24,40:data.gymTotal>=40};
- let unlocked=0;document.querySelectorAll('.badgebox').forEach(el=>{let yes=!!badges[el.dataset.badge];el.classList.toggle('unlocked',yes);if(yes)unlocked++});
- document.getElementById('badgeCount').textContent=`${unlocked} / 6`;
+ renderBadges();
  renderPrizes();
  renderVisuals();
  save();
@@ -350,15 +472,16 @@ function streaks(){
 }
 function renderPrizes(){
  const {run,best}=streaks();let won=0;
- document.getElementById('streak').textContent=`🔥 Racha: ${run} ${run===1?'semana':'semanas'} sin fallar. Cuenta la semana con 4 de gym y 1 de running.`;
- document.getElementById('prizes').innerHTML=prizes.map(p=>{
-  const got=best>=p.weeks;if(got)won++;
-  const hide=p.secret&&!got;
-  const sub=got?`¡GANADO! ${p.label}`:hide?'Se descubre cuando te lo ganes':`${p.label} · ${Math.min(run,p.weeks)} / ${p.weeks} semanas`;
-  const bar=got||hide?'':`<div class="track"><div class="fill" style="width:${run/p.weeks*100}%"></div></div>`;
-  return `<div class="prize${got?' won':''}" data-weeks="${p.weeks}"><span>${hide?'🔒':p.icon}</span><div><b>${hide?'PREMIO SECRETO':p.name}</b><small>${sub}</small>${bar}</div></div>`;
+ const html=prizes.map(p=>{
+  const got=best>=p.weeks,hide=p.secret&&!got;if(got)won++;
+  const name=hide?'PREMIO SECRETO':p.secret?'CAPRICHO':p.weeks===13?'ROPA NUEVA':p.weeks===26?'ZAPATILLAS':p.name;
+  const sub=hide?'Descúbrelo…':got?'¡GANADO!':p.label;
+  return `<button class="mini${got?' won':''}" data-weeks="${p.weeks}"><span>${hide?'🔒':p.icon}</span><b>${name}</b><small>${sub}</small><span class="track"><span class="fill" style="display:block;font-size:0;width:${got?100:hide?0:Math.min(100,run/p.weeks*100)}%"></span></span></button>`;
  }).join('');
+ document.getElementById('prizes').innerHTML=html;document.getElementById('miniPrizes').innerHTML=html;
  document.getElementById('prizeCount').textContent=`${won} / ${prizes.length}`;
+ document.getElementById('miniCount').textContent=`${won} / ${prizes.length} 🎁`;
+ document.getElementById('streak').textContent=`🔥 Racha: ${run} ${run===1?'semana':'semanas'} sin fallar (4 de gym + 1 de running).`;
 }
 // personaje: un look nuevo en cada rango
 const looks=['Básico','Cinta rosa','Muñequeras','Mancuerna','Cascos','Medalla','Corona'];
@@ -404,14 +527,6 @@ function renderHome(){
  document.getElementById('weekFill').style.width=(countGym(w)+countRun(w))*20+'%';
  document.getElementById('streakNum').textContent=run;
  document.getElementById('streakGoal').textContent=next&&!next.secret?`/ ${next.weeks} semanas`:'semanas';
- let won=0;
- document.getElementById('miniPrizes').innerHTML=prizes.map(p=>{
-  const got=best>=p.weeks,hide=p.secret&&!got;if(got)won++;
-  const name=hide?'PREMIO SECRETO':p.secret?'CAPRICHO':p.weeks===13?'ROPA NUEVA':p.weeks===26?'ZAPATILLAS':p.name;
-  const sub=hide?'Descúbrelo…':got?'¡GANADO!':p.label;
-  return `<button class="mini${got?' won':''}" data-weeks="${p.weeks}"><span>${hide?'🔒':p.icon}</span><b>${name}</b><small>${sub}</small><span class="track"><span class="fill" style="display:block;font-size:0;width:${got?100:hide?0:Math.min(100,run/p.weeks*100)}%"></span></span></button>`;
- }).join('');
- document.getElementById('miniCount').textContent=`${won} / ${prizes.length} 🎁`;
 }
 // pestañas: el bloque de entrenamientos se mueve entre Inicio y Entrenamientos
 function showTab(name){
@@ -422,14 +537,25 @@ function showTab(name){
  render();window.scrollTo(0,0);
 }
 document.getElementById('nav').addEventListener('click',event=>{const b=event.target.closest('button');if(b)showTab(b.dataset.tab)});
-document.getElementById('weekCard').addEventListener('click',()=>showTab('train'));
+document.getElementById('weekCard').addEventListener('click',()=>{showTab('train');showSegment('week')});
 document.getElementById('miniPrizes').addEventListener('click',event=>{
  const el=event.target.closest('.mini');if(!el)return;
- const card=document.querySelector(`.prize.won[data-weeks="${el.dataset.weeks}"]`);
- if(card)card.click();else showTab('awards');
+ if(el.classList.contains('won'))prizeParty(el.dataset.weeks);else showTab('awards');
 });
+function prizeParty(weeks){
+ const p=prizes.find(x=>x.weeks===Number(weeks));
+ queue=[{icon:p.icon,kind:p.secret?'PREMIO SECRETO':'TE HAS GANADO',title:p.name,text:p.secret?'Escoge lo que sea. Te lo has ganado.':p.label+'. Date el capricho.'}];nextParty();
+}
+function renderProfile(){
+ const r=currentRank(),{run,best}=streaks(),next=prizes.find(p=>best<p.weeks);
+ document.getElementById('meStreak').textContent=run;
+ document.getElementById('meGoal').textContent=next&&!next.secret?`/ ${next.weeks} semanas`:'semanas';
+ document.getElementById('rankNumber').textContent=`${r} / 6`;
+ document.getElementById('evolution').innerHTML=ranks.map((k,i)=>`<div class="${i===r?'got now':i<r?'got':''}"><i>${i<=r?i+1:'🔒'}</i>${k.name[0]+k.name.slice(1).toLowerCase()}</div>`).join('');
+ document.getElementById('bannerImg').src=`personaje-${chosenLook()}.webp`;
+}
 function renderVisuals(){
- renderHome();
+ renderHome();renderProfile();
  const r=currentRank(),l=chosenLook();
  document.getElementById('avatar').innerHTML=avatar(l);
  document.getElementById('looks').innerHTML=looks.map((n,i)=>`<button data-look="${i}" class="${i===l?'sel':''}" aria-label="Look ${n}"${i>r?' disabled':''}>${i>r?'🔒':avatar(i)}</button>`).join('');
@@ -442,25 +568,54 @@ document.getElementById('looks').addEventListener('click',event=>{
 });
 document.getElementById('year').addEventListener('click',event=>{
  const b=event.target.closest('button[data-week]');if(!b||b.disabled)return;
- viewed=b.dataset.week<weekKey()?b.dataset.week:null;showTab('train');
+ viewed=b.dataset.week<weekKey()?b.dataset.week:null;showTab('train');showSegment('week');
 });
 // celebraciones
-const badgeInfo={first:['🌱','FIRST STEP','Tu primer entreno de gym. Ya has empezado.'],week:['🏁','WEEK DONE','Tu primera semana con las 4 sesiones de gym.'],runner:['🏃‍♀️','RUNNER ERA','4 semanas saliendo a correr.'],12:['💪','BUILDER','12 entrenos de gym.'],24:['✨','SHAPER','24 entrenos de gym.'],40:['👑','ATHLETE','40 entrenos de gym.']};
+const C={p:'#ffbcd6',o:'#ffd9a8',b:'#bfe6ff',y:'#fff0b0',g:'#e8fb9e'};
+function weeksWith(test){
+ let run=0,best=0,total=0;const now=weekKey(),d=keyDate(data.startDate||dateKey());
+ for(let k=weekKey(d);k<=now;d.setDate(d.getDate()+7),k=weekKey(d)){
+  if(test(data.done[k]||{})){run++;total++;best=Math.max(best,run)}else if(k!==now)run=0;
+ }
+ return {best,total};
+}
+const gymStats=()=>window.gymStats?window.gymStats():{minutes:0,weight:false,record:false,km:0};
+const badgeList=[
+ ['first','🔥','FIRST STEP','Tu primer entrenamiento',C.p,()=>data.gymTotal>=1],
+ ['week','🗓️','WEEK DONE','Una semana completa de gym',C.o,()=>weeksWith(w=>countGym(w)===4).total>=1],
+ ['runner','👟','RUNNER ERA','Corre 3 veces',C.b,()=>weeksWith(countRun).total>=3],
+ ['builder','💪','BUILDER','Entrena 2 meses seguidos',C.o,()=>weeksWith(w=>countGym(w)>0).best>=8],
+ ['shaper','✨','SHAPER','Completa 12 semanas',C.y,()=>weeksWith(w=>countGym(w)===4).total>=12],
+ ['athlete','👑','ATHLETE','Alcanza el nivel 6',C.o,()=>currentRank()>=5],
+ ['stronger','🏋️‍♀️','STRONGER','Levanta más peso',C.b,()=>gymStats().weight],
+ ['summit','🏔️','SUMMIT','Llega al nivel 7',C.o,()=>currentRank()>=6],
+ ['noexcuses','⚡','NO EXCUSES','Entrena 50 veces',C.g,()=>data.gymTotal>=50],
+ ['selfcare','🩷','SELF CARE','Completa una semana perfecta',C.g,()=>weeksWith(fullWeek).total>=1],
+ ['staystrong','🏆','STAY STRONG','Mantén la racha 8 semanas',C.y,()=>streaks().best>=8],
+ ['timegoal','⏱️','TIME GOAL','Entrena 1 h en total',C.b,()=>gymStats().minutes>=60],
+ ['fastgirl','🏃‍♀️','FAST GIRL','Corre 10 km en total',C.p,()=>gymStats().km>=10],
+ ['dreambig','🌟','DREAM BIG','Consigue tu mejor marca',C.y,()=>gymStats().record],
+ ['gymgirl','💗','GYM GIRL','Completa 25 sesiones de gym',C.p,()=>data.gymTotal>=25]
+];
+const badgeState=()=>Object.fromEntries(badgeList.map(b=>[b[0],!!b[5]()]));
+const badgeParty=k=>{const [,icon,title,text]=badgeList.find(b=>b[0]===k);return {icon,kind:'LOGRO DESBLOQUEADO',title,text}};
+const newBadges=(before,after)=>badgeList.filter(b=>!before[b[0]]&&after[b[0]]).map(b=>badgeParty(b[0]));
+function renderBadges(){
+ const state=badgeState();
+ document.getElementById('badges').innerHTML=badgeList.map(([k,icon,name,text,color])=>`<button class="badgebox${state[k]?' unlocked':''}" data-badge="${k}" style="--c:${color}"><i></i><span>${icon}</span><b>${name}</b><small>${text}</small></button>`).join('');
+ document.getElementById('badgeCount').textContent=`${Object.values(state).filter(Boolean).length} / ${badgeList.length}`;
+}
 function snapshot(wk){
- const o=data.done[wk]||{},h=Object.values(data.history);
- return {rank:currentRank(),gym:countGym(o),full:fullWeek(o),best:streaks().best,
-  badges:{first:data.gymTotal>=1,week:h.some(v=>countGym(v)>=4),runner:h.filter(countRun).length>=4,12:data.gymTotal>=12,24:data.gymTotal>=24,40:data.gymTotal>=40}};
+ const o=data.done[wk]||{};
+ return {rank:currentRank(),gym:countGym(o),full:fullWeek(o),best:streaks().best,weeks:weeksWith(w=>countGym(w)===4).total,badges:badgeState()};
 }
 function celebrations(before,after,wk){
  const list=[];
  // sale cada vez que se consigue, también al desmarcar y volver a marcar
  const add=(key,icon,kind,title,text)=>{list.push({icon,kind,title,text})};
- Object.keys(badgeInfo).forEach(k=>{
-  if(before.badges[k]||!after.badges[k])return;
-  const [icon,name,text]=badgeInfo[k];add('badge-'+k,icon,'LOGRO DESBLOQUEADO',name,text);
- });
+ list.push(...newBadges(before.badges,after.badges));
  if(after.rank>before.rank){data.look=null;list.push({look:after.rank,kind:'SUBES DE RANGO · LOOK NUEVO',title:ranks[after.rank].name,text:`${looks[after.rank]} desbloqueado. ${ranks[after.rank].desc}`})}
- if(before.gym<4&&after.gym===4){if(!before.badges.week)data.awarded['week-'+wk]=true;else add('week-'+wk,'🏆','RETO SEMANAL','¡SEMANA COMPLETADA!','Las 4 sesiones de gym, hechas.');}
+ if(before.gym<4&&after.gym===4){if(before.badges.week)add('week-'+wk,'🏆','RETO SEMANAL','¡SEMANA COMPLETADA!','Las 4 sesiones de gym, hechas.');}
  if(!before.full&&after.full)add('perfect-'+wk,'🌟','5 DE 5','¡SEMANA PERFECTA!','4 de gym y 1 de running. Tu racha suma una semana.');
  prizes.forEach(p=>{if(before.best<p.weeks&&after.best>=p.weeks)add('prize-'+p.weeks,p.icon,p.secret?'PREMIO SECRETO':'TE HAS GANADO',p.name,p.secret?'Escoge lo que sea. Te lo has ganado.':p.label+'. Date el capricho.')});
  return list;
@@ -484,13 +639,10 @@ document.getElementById('partyClose').addEventListener('click',nextParty);
 // tocar un logro o premio ganado repite su celebración
 document.getElementById('badges').addEventListener('click',event=>{
  const el=event.target.closest('.badgebox.unlocked');if(!el)return;
- const [icon,title,text]=badgeInfo[el.dataset.badge];
- queue=[{icon,kind:'LOGRO DESBLOQUEADO',title,text}];nextParty();
+ queue=[badgeParty(el.dataset.badge)];nextParty();
 });
 document.getElementById('prizes').addEventListener('click',event=>{
- const el=event.target.closest('.prize.won');if(!el)return;
- const p=prizes.find(x=>x.weeks===Number(el.dataset.weeks));
- queue=[{icon:p.icon,kind:p.secret?'PREMIO SECRETO':'TE HAS GANADO',title:p.name,text:p.secret?'Escoge lo que sea. Te lo has ganado.':p.label+'. Date el capricho.'}];nextParty();
+ const el=event.target.closest('.mini.won');if(el)prizeParty(el.dataset.weeks);
 });
 function toast(t){let el=document.getElementById('toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),1700)}
 document.getElementById('checks').addEventListener('click',(event)=>{
@@ -540,4 +692,5 @@ if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 }
 </script>
+<script src="gym.js"></script>
 </body></html>
