@@ -99,14 +99,14 @@ function start(id){
  data.active={routine:r.id,name:r.name,start:Date.now(),ex:r.ex.map(e=>({name:e.name,m:e.m,timed:e.timed,sets:startSets(e)}))};
  save();openWorkout();
 }
-function openWorkout(){drawWorkout();$('workoutView').hidden=false;document.body.style.overflow='hidden';tick()}
-function closeWorkout(){$('workoutView').hidden=true;document.body.style.overflow='';render()}
+function openWorkout(){drawWorkout();$('workoutView').hidden=false;document.body.style.overflow='hidden';keepAwake();tick()}
+function closeWorkout(){release();$('workoutView').hidden=true;document.body.style.overflow='';render()}
 function drawWorkout(){
  const a=data.active;if(!a)return;
  $('woName').textContent=a.name;
  $('woList').innerHTML=a.ex.map((e,i)=>{
   const last=lastOf(e.name);let n=0;
-  return `<section class="wo-ex"><div class="wo-title"><b data-info="${esc(e.name)}">${esc(e.name)} ⓘ</b><button data-act="delex" data-i="${i}" aria-label="Quitar ejercicio">✕</button></div>
+  return `<section class="wo-ex"><div class="wo-title"><b data-info="${esc(e.name)}">${esc(e.name)} ⓘ</b><span class="tools"><button data-act="up" data-i="${i}" aria-label="Subir"${i?'':' disabled'}>↑</button><button data-act="down" data-i="${i}" aria-label="Bajar"${i<a.ex.length-1?'':' disabled'}>↓</button><button data-act="delex" data-i="${i}" aria-label="Quitar ejercicio">✕</button></span></div>
   ${pic(e.name,'exwork')}
   <small>${names(info(e).p)}${info(e).s.length?' · también '+names(info(e).s).toLowerCase():''}</small>
   <div class="wo-row wo-head"><span>Serie</span><span>Previo</span><span>${e.timed?'':'KG'}</span><span>${e.timed?'SEG':'REPS'}</span><span></span></div>
@@ -118,18 +118,49 @@ function drawWorkout(){
   <div class="wo-actions"><button data-act="addset" data-i="${i}">+ Serie</button><button data-act="delset" data-i="${i}">− Serie</button></div></section>`;
  }).join('');
 }
-let rest=null,hold=null;
+let rest=null,hold=null,audio=null,wake=null;
+// el iPhone solo deja sonar si el audio se activa al tocar la pantalla
+function unlockSound(){
+ try{
+  if(navigator.audioSession)navigator.audioSession.type='transient'; // no corta la música
+  audio=audio||new (window.AudioContext||window.webkitAudioContext)();
+  if(audio.state!=='running')audio.resume();
+ }catch(e){}
+}
+function beep(){
+ if(!audio)return;
+ [0,.28,.56].forEach((t,n)=>{
+  const o=audio.createOscillator(),v=audio.createGain(),at=audio.currentTime+t;
+  o.type='square';o.frequency.value=n===2?1320:880;
+  v.gain.setValueAtTime(.0001,at);v.gain.exponentialRampToValueAtTime(.5,at+.02);v.gain.exponentialRampToValueAtTime(.0001,at+(n===2?.45:.18));
+  o.connect(v).connect(audio.destination);o.start(at);o.stop(at+.5);
+ });
+ window.beeps=(window.beeps||0)+1;
+}
+// pantalla encendida durante el entreno para que el aviso llegue
+async function keepAwake(){try{if(navigator.wakeLock&&!$('workoutView').hidden)wake=await navigator.wakeLock.request('screen')}catch(e){}}
+function release(){if(wake){wake.release().catch(()=>{});wake=null}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)keepAwake()});
+function celebrateSet(e,s){
+ const name=e.name;
+ if(s.warm||!s.r||!bests(sessions()).has(name))return; // sin historial no hay récord que superar
+ const mark=`${s.w}x${s.r}`;if(s.pr===mark)return;
+ const earlier={ex:[{name,timed:e.timed,sets:e.sets.filter(x=>x!==s&&x.done)}]};
+ const found=newRecords({ex:[{name,timed:e.timed,sets:[s]}]},[...sessions(),earlier]);
+ if(!found.length)return;
+ s.pr=mark;save();queue=found.map(r=>({...r,text:'¡Enhorabuena! '+r.text}));nextParty();beep();
+}
 function tick(){
  if(data.active&&!$('workoutView').hidden){
   $('woTime').textContent='⏱ '+clock((Date.now()-data.active.start)/1000);
   const bar=$('woRest');
   if(hold){
    const left=Math.ceil((hold.end-Date.now())/1000);
-   if(left<=0){const s=data.active.ex[hold.i]?.sets[hold.j];hold=null;if(s){s.done=true;save();drawWorkout();startRest()}}
+   if(left<=0){const i=hold.i,s=data.active.ex[i]?.sets[hold.j];hold=null;if(s){s.done=true;save();drawWorkout();beep();startRest();celebrateSet(data.active.ex[i],s)}}
    else{bar.hidden=false;$('woRestText').textContent=`💪 Aguanta: ${left} s`}
   }else if(rest){
    const left=Math.ceil((rest-Date.now())/1000);
-   if(left<=0){rest=null;toast('¡Siguiente serie! 🔥')}
+   if(left<=0){rest=null;beep();toast('¡Siguiente serie! 🔥')}
    else{bar.hidden=false;$('woRestText').textContent=`😮‍💨 Descanso: ${clock(left)}`}
   }
   if(!rest&&!hold)bar.hidden=true;
@@ -142,7 +173,8 @@ function finish(){
  const done=a.ex.map(e=>({name:e.name,m:e.m,timed:e.timed,sets:e.sets.filter(s=>s.done&&s.r>0).map(({w,r,warm})=>({w,r,warm}))})).filter(e=>e.sets.length);
  if(!done.length){toast('Marca con ✓ al menos una serie');return}
  const session={date:new Date().toISOString(),routine:a.routine,name:a.name,dur:Math.round((Date.now()-a.start)/1000),ex:done};
- const records=newRecords(session),before=badgeState();
+ const cheered=new Set(a.ex.filter(e=>e.sets.some(s=>s.done&&s.pr)).map(e=>e.name.toUpperCase()));
+ const records=newRecords(session).filter(r=>!cheered.has(r.title)),before=badgeState();
  sessions().push(session);records.push(...newBadges(before,badgeState()));data.active=null;rest=hold=null;save();closeWorkout();
  // marca la casilla de la semana que corresponda a esta rutina
  const slots=SLOTS[session.routine]||[],week=data.done[weekKey()]||{},slot=slots.find(s=>!week[s]);
@@ -162,7 +194,13 @@ $('workoutView').addEventListener('click',event=>{
  const title=event.target.closest('[data-info]');if(title){openExercise(title.dataset.info);return}
  const b=event.target.closest('button[data-act]'),a=data.active;if(!b||!a)return;
  const act=b.dataset.act,i=Number(b.dataset.i),j=Number(b.dataset.j),e=a.ex[i];
- if(act==='done'){const s=e.sets[j];s.done=!s.done;save();drawWorkout();if(s.done)startRest();return}
+ if(act==='up'||act==='down'){
+  const k=act==='up'?i-1:i+1;[a.ex[i],a.ex[k]]=[a.ex[k],a.ex[i]];
+  if(hold)hold.i=hold.i===i?k:hold.i===k?i:hold.i;
+  save();drawWorkout();return;
+ }
+ unlockSound();
+ if(act==='done'){const s=e.sets[j];s.done=!s.done;save();drawWorkout();if(s.done){startRest();celebrateSet(e,s)}return}
  if(act==='hold'){hold={i,j,end:Date.now()+(e.sets[j].r||30)*1000};rest=null;tick();return}
  if(act==='skip'){rest=hold=null;tick();return}
  if(act==='more'){if(rest)rest+=30000;else if(hold)hold.end+=10000;tick();return}

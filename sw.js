@@ -1,5 +1,5 @@
 // Con conexión carga la última versión publicada; sin conexión, la guardada.
-const CACHE='level-up-2027-v11';
+const CACHE='level-up-2027-v12';
 const FILES=['./','./index.html','./gym.js','./cuerpo.webp','./ex-talon.webp','./ex-press-smith.webp','./ex-remo-smith.webp','./ex-laterales.webp','./ex-curl.webp','./ex-martillo.webp','./ex-triceps.webp','./ex-rumano.webp','./ex-hip-thrust.webp','./ex-prensa-una.webp','./ex-femoral.webp','./ex-aduccion.webp','./ex-abduccion.webp','./ex-prensa-horizontal.webp','./ex-extension.webp','./ex-patada.webp','./ex-piernas.webp','./ex-bicicleta.webp','./ex-plancha-alta.webp','./ex-plancha-lateral.webp','./exercises.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./montana.webp','./personaje-0.webp','./personaje-1.webp','./personaje-2.webp','./personaje-3.webp','./personaje-4.webp','./personaje-5.webp','./personaje-6.webp'];
 self.addEventListener('install',event=>{self.skipWaiting();event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))))});
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('level-up-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
